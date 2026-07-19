@@ -1349,6 +1349,51 @@ function renderGoalCard() {
   }
 }
 
+
+// ==================== Onboarding ====================
+function dismissOnboard() {
+  document.getElementById('onboard-overlay').style.display = 'none';
+  localStorage.setItem('qiantu_onboarded', '1');
+}
+
+// ==================== Profile ====================
+function loadProfile() {
+  var name = localStorage.getItem('qiantu_name') || '用户';
+  var el = document.getElementById('profile-name');
+  if(el) el.value = name;
+  var greetingEl = document.getElementById('greeting');
+  if(greetingEl){
+    greetingEl.innerHTML = greetingEl.innerHTML.replace(/<span[^>]*>[^<]*<\/span>/, '<span>'+name+'<\/span>');
+  }
+  var avatar = localStorage.getItem('qiantu_avatar');
+  if(avatar){
+    var pa = document.getElementById('profile-avatar');
+    if(pa){
+      pa.innerHTML = '<img src="'+avatar+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"><input type="file" id="avatar-input" accept="image/*" onchange="handleAvatar(event)">';
+    }
+  }
+}
+
+function saveProfile() {
+  var name = document.getElementById('profile-name').value.trim() || '用户';
+  localStorage.setItem('qiantu_name', name);
+  loadProfile();
+  renderHome();
+  showToast('✅ 已保存');
+}
+
+function handleAvatar(event) {
+  var file = event.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    localStorage.setItem('qiantu_avatar', e.target.result);
+    loadProfile();
+    showToast('✅ 头像已更新');
+  };
+  reader.readAsDataURL(file);
+}
+
 function renderAll() { renderHome(); renderTransactions(); renderStuff(); renderSettings(); }
 
 function renderHome() {
@@ -2070,7 +2115,6 @@ function exportData(){
 function clearAllData(){if(!confirm('确定清除所有数据？不可恢复！'))return;if(!confirm('再次确认？'))return;state=JSON.parse(JSON.stringify(DEFAULT_DATA));state.nextId=15;saveData();renderAll();if(currentPage==='analysis')renderAnalysis();showToast('已重置');}
 
 function init(){
-  // Onboarding check
   if(!localStorage.getItem('qiantu_onboarded')){
     document.getElementById('onboard-overlay').style.display = 'flex';
   }
