@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="瑛子理财">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#faf8f5">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><rect width='180' height='180' rx='36' fill='%232d9f6c'/><text x='90' y='115' text-anchor='middle' font-size='90'>💰</text></svg>">
+
+<title>瑛子的理财助手</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #faf8f5; --card: #ffffff; --text: #2c2c2c; --text2: #6b6b6b; --text3: #999;
+  --green: #2d9f6c; --green-bg: #e8f5ee; --red: #e05555; --red-bg: #fef0f0;
+  --yellow: #d4952a; --yellow-bg: #fef9ee; --blue: #4a90d9; --blue-bg: #eef5fc;
+  --purple: #8b5cf6; --pink: #ec4899;
+  --border: #eee; --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --radius: 12px; --radius-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+.app { max-width: 480px; margin: 0 auto; padding: 16px 16px 90px; min-height: 100vh; min-height: 100dvh; }
+
+.header { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 12px; }
+.greeting { font-size: 20px; font-weight: 700; }
+.greeting span { font-weight: 400; }
+.date { font-size: 12px; color: var(--text2); }
+
+.debt-banner {
+  background: #fef7ed; border: 1px solid #fde68a; border-radius: 20px;
+  padding: 6px 14px; margin-bottom: 10px; font-size: 12px; color: #92400e;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.budget-hero {
+  background: var(--card); border-radius: var(--radius); padding: 18px; margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.budget-hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.countdown-badge { font-size: 13px; color: var(--text2); }
+.countdown-badge strong { color: var(--blue); font-size: 16px; }
+.balance-badge { font-size: 12px; color: var(--text3); }
+.balance-badge strong { color: var(--text); font-size: 14px; }
+.budget-hero-main { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
+.budget-detail { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.detail-card {
+  background: #f9fafb; border-radius: 10px; padding: 12px 14px;
+}
+.detail-card.recommend { border: 2px solid var(--green); background: var(--green-bg); }
+.detail-card.maximum { border: 1px solid #f0d78c; background: var(--yellow-bg); }
+.detail-card-label { font-size: 11px; color: var(--text2); margin-bottom: 3px; }
+.detail-card-val { font-size: 26px; font-weight: 700; }
+.detail-card.recommend .detail-card-val { color: var(--green); }
+.detail-card.maximum .detail-card-val { color: var(--yellow); }
+.detail-card-hint { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.budget-today { display: flex; justify-content: space-between; margin-bottom: 10px; padding: 0 4px; }
+.today-left, .today-right { text-align: center; }
+.today-label { font-size: 11px; color: var(--text3); display: block; }
+.today-val { font-size: 18px; font-weight: 700; }
+.today-val.remaining { color: var(--green); }
+.budget-bar-wrap { margin-bottom: 8px; }
+.budget-bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+.budget-bar-fill { height: 100%; background: var(--green); border-radius: 4px; transition: width 0.3s, background 0.3s; }
+.budget-status-line { font-size: 12px; text-align: center; font-weight: 500; }
+.budget-status-line.good { color: var(--green); }
+.budget-status-line.warn { color: var(--yellow); }
+.budget-status-line.danger { color: var(--red); }
+.budget-section {
+  background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 12px;
+  box-shadow: var(--shadow); display: flex; align-items: center; gap: 20px;
+}
+.ring-container { position: relative; flex-shrink: 0; }
+.ring-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
+.ring-recommend { font-size: 9px; color: var(--text3); margin-bottom: 1px; }
+.ring-amount { font-size: 24px; font-weight: 700; line-height: 1.1; }
+.ring-sub { font-size: 10px; color: var(--text3); }
+.ring-label { font-size: 10px; color: var(--text2); }
+
+
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat-card { background: var(--card); border-radius: var(--radius-sm); padding: 12px 8px; box-shadow: var(--shadow); text-align: center; }
+.stat-label { font-size: 10px; color: var(--text3); margin-bottom: 3px; }
+.stat-value { font-size: 15px; font-weight: 700; }
+.stat-value.green { color: var(--green); }
+.stat-value.red { color: var(--red); }
+.stat-value.blue { color: var(--blue); }
+.stat-value.purple { color: var(--purple); }
+
+.quick-section { margin-bottom: 12px; }
+.quick-title { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 8px; }
+.quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.quick-btn {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 12px 6px; text-align: center; cursor: pointer; transition: all 0.15s;
+  box-shadow: var(--shadow); user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.quick-btn:active { transform: scale(0.95); background: #f5f5f5; }
+.quick-btn .icon { font-size: 22px; display: block; margin-bottom: 3px; }
+.quick-btn .label { font-size: 11px; color: var(--text2); }
+
+.income-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.income-quick-btn {
+  background: #f0faf5; border: 1px solid #c8e6d4; border-radius: var(--radius-sm);
+  padding: 10px 6px; text-align: center; cursor: pointer; transition: all 0.15s;
+  user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.income-quick-btn:active { transform: scale(0.95); background: #d4f0df; }
+.income-quick-btn .icon { font-size: 20px; display: block; margin-bottom: 2px; }
+.income-quick-btn .label { font-size: 10px; color: var(--green); }
+
+.recent-section { margin-bottom: 12px; }
+.recent-title { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 8px; }
+.txn-list { display: flex; flex-direction: column; gap: 6px; }
+.txn-item {
+  background: var(--card); border-radius: var(--radius-sm); padding: 12px 14px;
+  display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow);
+}
+.txn-icon { font-size: 22px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #f5f5f5; flex-shrink: 0; }
+.txn-info { flex: 1; min-width: 0; }
+.txn-cat { font-size: 13px; font-weight: 500; }
+.txn-date { font-size: 11px; color: var(--text3); }
+.txn-amount { font-weight: 600; font-size: 15px; white-space: nowrap; }
+.txn-expense { color: var(--text); }
+.txn-income { color: var(--green); }
+
+/* Overlay + Sheet */
+.overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.3); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+.overlay.show { display: flex; }
+.sheet { background: var(--card); border-radius: 20px 20px 0 0; padding: 20px 16px 32px; width: 100%; max-width: 480px; animation: slideUp 0.25s ease; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-handle { width: 36px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 16px; }
+.sheet-title { font-size: 16px; font-weight: 600; text-align: center; margin-bottom: 16px; }
+.sheet-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; justify-content: center; }
+.sheet-preset { padding: 10px 18px; border: 1px solid var(--border); border-radius: 20px; font-size: 15px; cursor: pointer; background: #fafafa; font-weight: 500; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+.sheet-preset:active { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.sheet-input-row { display: flex; gap: 10px; align-items: center; }
+.sheet-input { flex: 1; padding: 12px 14px; border: 2px solid var(--border); border-radius: var(--radius-sm); font-size: 18px; font-weight: 600; outline: none; font-family: var(--font); }
+.sheet-input:focus { border-color: var(--green); }
+.sheet-confirm { padding: 12px 24px; background: var(--green); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 16px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sheet-confirm:active { opacity: 0.85; }
+.sheet-note { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; margin-top: 10px; outline: none; font-family: var(--font); }
+
+/* Nav */
+.nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--card); border-top: 1px solid var(--border); display: flex; padding: 6px 0 env(safe-area-inset-bottom,10px); z-index: 50; }
+.nav-item { flex: 1; text-align: center; padding: 6px 0; cursor: pointer; border: none; background: none; font-family: var(--font); font-size: 10px; color: var(--text3); -webkit-tap-highlight-color: transparent; }
+.nav-item .nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+.nav-item.active { color: var(--green); }
+
+/* Pages */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Transactions */
+.txn-page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.txn-page-header h2 { font-size: 18px; }
+.month-nav { display: flex; gap: 8px; align-items: center; }
+.month-nav button { border: none; background: var(--card); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 14px; box-shadow: var(--shadow); }
+.month-nav span { font-size: 14px; font-weight: 600; }
+.filter-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.filter-chip { padding: 6px 14px; border-radius: 16px; border: 1px solid var(--border); font-size: 12px; cursor: pointer; background: var(--card); -webkit-tap-highlight-color: transparent; }
+.filter-chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+/* Purchases Gallery */
+.purchases-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.purchase-card {
+  background: var(--card); border-radius: var(--radius); padding: 14px;
+  box-shadow: var(--shadow); position: relative; cursor: default;
+}
+.purchase-card .p-icon { font-size: 28px; margin-bottom: 8px; }
+.purchase-card .p-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.3; }
+.purchase-card .p-price { font-size: 16px; font-weight: 700; color: var(--red); }
+.purchase-card .p-date { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.purchase-card .p-cat { font-size: 10px; color: var(--text2); background: #f5f5f5; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-top: 6px; }
+.purchase-empty { text-align: center; padding: 40px 20px; color: var(--text3); grid-column: 1/3; }
+.purchase-total { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); display: flex; justify-content: space-between; align-items: center; }
+.purchase-total .pt-label { font-size: 13px; color: var(--text2); }
+.purchase-total .pt-value { font-size: 20px; font-weight: 700; color: var(--red); }
+
+/* Analysis */
+.analysis-page h2 { font-size: 18px; margin-bottom: 14px; }
+.chart-card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.chart-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.chart-wrap { position: relative; height: 220px; }
+.chart-wrap canvas { width: 100% !important; height: 100% !important; }
+
+/* Profile Card */
+.profile-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: var(--radius); padding: 20px; margin-bottom: 12px; color: #fff; box-shadow: 0 4px 12px rgba(102,126,234,0.3); }
+.profile-card h3 { font-size: 16px; margin-bottom: 12px; }
+.profile-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.profile-tag { background: rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 14px; font-size: 12px; backdrop-filter: blur(4px); }
+.profile-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.profile-stat { background: rgba(255,255,255,0.15); border-radius: 8px; padding: 10px; text-align: center; }
+.profile-stat .ps-val { font-size: 18px; font-weight: 700; }
+.profile-stat .ps-label { font-size: 10px; opacity: 0.8; margin-top: 2px; }
+
+/* Advice Cards */
+.advice-list { display: flex; flex-direction: column; gap: 8px; }
+.advice-card { background: var(--card); border-radius: var(--radius-sm); padding: 14px; box-shadow: var(--shadow); border-left: 3px solid var(--green); display: flex; gap: 10px; align-items: flex-start; }
+.advice-card.warn { border-left-color: var(--yellow); }
+.advice-card.danger { border-left-color: var(--red); }
+.advice-card .advice-icon { font-size: 20px; flex-shrink: 0; }
+.advice-card .advice-text { font-size: 13px; line-height: 1.6; color: var(--text2); }
+
+/* Settings */
+.settings-page h2 { font-size: 18px; margin-bottom: 14px; }
+.setting-card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.setting-card h3 { font-size: 14px; margin-bottom: 10px; }
+.setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.setting-row:last-child { border-bottom: none; }
+.setting-row label { font-size: 14px; }
+.setting-row input { width: 120px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; text-align: right; font-family: var(--font); outline: none; }
+.setting-row input:focus { border-color: var(--green); }
+.account-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+.account-name { font-size: 14px; }
+.account-balance { font-weight: 600; font-size: 15px; }
+.btn-sm { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); font-size: 13px; cursor: pointer; background: var(--card); -webkit-tap-highlight-color: transparent; }
+.btn-sm.danger { color: var(--red); border-color: var(--red); }
+.btn-sm.primary { background: var(--green); color: #fff; border-color: var(--green); }
+.add-account { margin-top: 10px; display: flex; gap: 8px; }
+.add-account input { flex: 1; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; outline: none; font-family: var(--font); }
+
+.impulse-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #fff; color: var(--red); border: 1px solid #f5c6c6; padding: 14px 20px; border-radius: 16px; font-size: 13px; font-weight: 500; z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.15); animation: fadeIn 0.3s ease; max-width: 320px; text-align: center; cursor: pointer; }
+@keyframes fadeIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+.toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 24px; border-radius: 20px; font-size: 14px; z-index: 300; animation: toastIn 0.3s ease; }
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+.txn-delete { width: 28px; height: 28px; border: none; background: #f5f5f5; border-radius: 50%; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; color: var(--text3); flex-shrink: 0; }
+.empty { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 14px; grid-column: 1/3; }
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+
+
+/* ===== 命理 ===== */
+.mingli-page h2 { font-size: 18px; margin-bottom: 6px; }
+.mingli-subtitle { font-size: 12px; color: var(--text3); margin-bottom: 14px; }
+
+/* Fortune card */
+.fortune-card {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  border-radius: var(--radius); padding: 18px; margin-bottom: 12px; color: #e8d5b7;
+  box-shadow: 0 4px 16px rgba(15,52,96,0.3);
+  position: relative; overflow: hidden;
+}
+.fortune-card::before {
+  content: ''; position: absolute; top: -50%; right: -30%; width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(255,215,0,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.fortune-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; position: relative; }
+.fortune-title { font-size: 14px; font-weight: 600; }
+.fortune-date { font-size: 12px; opacity: 0.7; }
+.fortune-body { display: flex; gap: 14px; align-items: center; position: relative; }
+.fortune-index {
+  text-align: center; min-width: 70px; padding: 12px 10px;
+  background: rgba(255,255,255,0.08); border-radius: 12px;
+}
+.fortune-index-val { font-size: 28px; line-height: 1; }
+.fortune-index-label { font-size: 10px; opacity: 0.6; margin-top: 4px; }
+.fortune-detail { flex: 1; font-size: 12px; line-height: 1.7; }
+.fortune-detail strong { color: #ffd700; }
+.fortune-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.fortune-tag { padding: 3px 10px; border-radius: 12px; font-size: 11px; }
+.fortune-tag.good { background: rgba(45,159,108,0.25); color: #4ade80; }
+.fortune-tag.bad { background: rgba(224,85,85,0.25); color: #f87171; }
+
+/* Profile card */
+.bazi-profile {
+  background: var(--card); border-radius: var(--radius); padding: 18px;
+  margin-bottom: 12px; box-shadow: var(--shadow);
+}
+.bazi-profile h3 { font-size: 14px; margin-bottom: 12px; }
+.bazi-elements { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.bazi-element {
+  padding: 8px 14px; border-radius: 8px; text-align: center; min-width: 48px;
+}
+.bazi-element .el-icon { font-size: 22px; }
+.bazi-element .el-name { font-size: 11px; margin-top: 2px; font-weight: 500; }
+.bazi-element .el-level { font-size: 10px; opacity: 0.7; }
+.el-water { background: #e0f2fe; color: #0284c7; }
+.el-fire { background: #fef2f2; color: #dc2626; }
+.el-wood { background: #ecfdf5; color: #059669; }
+.el-metal { background: #fefce8; color: #ca8a04; }
+.el-earth { background: #fef7ed; color: #c2410c; }
+.bazi-traits { font-size: 13px; line-height: 1.7; color: var(--text2); }
+.bazi-traits strong { color: var(--text); }
+
+/* Monthly card */
+.monthly-card {
+  background: var(--card); border-radius: var(--radius); padding: 16px;
+  margin-bottom: 12px; box-shadow: var(--shadow);
+  border-left: 3px solid var(--purple);
+}
+.monthly-card h3 { font-size: 13px; margin-bottom: 8px; }
+.monthly-card p { font-size: 12px; color: var(--text2); line-height: 1.7; }
+
+/* Cross-ref card */
+.crossref-card {
+  background: var(--card); border-radius: var(--radius); padding: 16px;
+  margin-bottom: 12px; box-shadow: var(--shadow);
+}
+.crossref-card h3 { font-size: 13px; margin-bottom: 8px; }
+.crossref-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 12px; }
+.crossref-row .cr-label { color: var(--text2); }
+.crossref-row .cr-val { font-weight: 600; }
+.crossref-insight { margin-top: 10px; padding: 10px 12px; background: #f9fafb; border-radius: 8px; font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+
+/* Bazi Editor */
+.bazi-editor-toggle {
+  display: flex; justify-content: flex-end; margin-bottom: 12px;
+}
+.bazi-editor-toggle button {
+  background: none; border: 1px solid var(--border); border-radius: 16px;
+  padding: 5px 14px; font-size: 12px; color: var(--text2); cursor: pointer;
+  font-family: var(--font); -webkit-tap-highlight-color: transparent;
+}
+.bazi-editor-toggle button:active { background: #f5f5f5; }
+.bazi-editor {
+  background: var(--card); border-radius: var(--radius); padding: 16px;
+  margin-bottom: 12px; box-shadow: var(--shadow); display: none;
+}
+.bazi-editor.open { display: block; }
+.bazi-editor h3 { font-size: 14px; margin-bottom: 12px; }
+.bazi-editor .form-row { margin-bottom: 10px; }
+.bazi-editor .form-row label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.bazi-editor .form-row select, .bazi-editor .form-row input, .bazi-editor .form-row textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+  font-size: 14px; font-family: var(--font); outline: none;
+}
+.bazi-editor .form-row select:focus, .bazi-editor .form-row input:focus, .bazi-editor .form-row textarea:focus {
+  border-color: var(--purple);
+}
+.bazi-editor .form-row textarea { resize: vertical; min-height: 60px; font-size: 13px; }
+.bazi-editor .form-actions { display: flex; gap: 8px; margin-top: 14px; }
+.bazi-editor .form-actions button {
+  padding: 10px 20px; border-radius: 8px; font-size: 14px; cursor: pointer;
+  font-family: var(--font); border: 1px solid var(--border); background: var(--card);
+  -webkit-tap-highlight-color: transparent;
+}
+.bazi-editor .form-actions .btn-save { background: var(--purple); color: #fff; border-color: var(--purple); }
+.bazi-editor .form-actions .btn-save:active { opacity: 0.85; }
+.bazi-editor .form-actions .btn-reset { color: var(--text2); }
+.file-upload-area {
+  border: 2px dashed var(--border); border-radius: 8px; padding: 16px;
+  text-align: center; cursor: pointer; transition: border-color 0.2s;
+  margin-bottom: 10px;
+}
+.file-upload-area:hover { border-color: var(--purple); }
+.file-upload-area .fu-icon { font-size: 28px; margin-bottom: 4px; }
+.file-upload-area .fu-text { font-size: 12px; color: var(--text2); }
+.file-upload-area .fu-hint { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.file-upload-area input { display: none; }
+
+
+.goal-card {
+  background: var(--card); border-radius: var(--radius); padding: 14px 16px;
+  margin-bottom: 12px; box-shadow: var(--shadow);
+}
+.goal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.goal-title { font-size: 13px; font-weight: 600; }
+.goal-streak { font-size: 13px; font-weight: 600; color: var(--yellow); }
+.goal-bar-wrap { margin-bottom: 6px; }
+.goal-bar { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+.goal-bar-fill { height: 100%; background: linear-gradient(90deg, var(--green), #4ade80); border-radius: 3px; transition: width 0.5s var(--ease, ease); width: 0%; }
+.goal-sub { font-size: 11px; color: var(--text3); }
+
+
+.week-compare { display: flex; gap: 12px; }
+.week-col { flex: 1; text-align: center; padding: 12px 8px; border-radius: 10px; background: #f9fafb; }
+.week-col .wc-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+.week-col .wc-amount { font-size: 20px; font-weight: 700; }
+.week-col .wc-sub { font-size: 11px; color: var(--text2); margin-top: 4px; }
+.week-compare-divider { display: flex; align-items: center; font-size: 18px; color: var(--text3); }
+
+
+/* UI Polish */
+:root { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Page transitions */
+.page { animation: pageIn 0.25s var(--ease); }
+@keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Number pop-in */
+@keyframes numPop { 0% { transform: scale(0.8); opacity: 0; } 60% { transform: scale(1.05); } 100% { transform: scale(1); opacity: 1; } }
+.ring-amount, .stat-value, .detail-card-val { animation: numPop 0.3s var(--ease) both; }
+
+/* Card press */
+.quick-btn, .income-quick-btn, .sheet-preset, .purchase-card {
+  transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease);
+}
+.quick-btn:hover, .income-quick-btn:hover, .sheet-preset:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Empty states */
+.empty { padding: 32px 20px; }
+.empty-icon { font-size: 36px; margin-bottom: 8px; opacity: 0.6; }
+.empty p { font-size: 13px; line-height: 1.6; }
+
+/* Better toast */
+.toast {
+  background: rgba(30,30,30,0.92); border-radius: 12px; padding: 12px 22px;
+  font-size: 13px; font-weight: 500; letter-spacing: 0.01em;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+
+/* Settings polish */
+.setting-card h3 { font-size: 13px; color: var(--text2); text-transform: none; letter-spacing: 0; }
+.setting-row label { font-size: 13px; font-weight: 500; }
+
+/* Better dividers */
+.txn-list .txn-item:not(:last-child) { border: none; }
+
+/* Purchase card polish */
+.purchase-card { transition: transform 0.2s var(--ease); }
+.purchase-card:active { transform: scale(0.97); }
+
+/* Filter chips */
+.filter-chip { transition: all 0.15s var(--ease); }
+.filter-chip:active { transform: scale(0.95); }
+
+/* Nav icons subtle bounce */
+.nav-item:active .nav-icon { transform: scale(1.15); }
+.nav-item .nav-icon { transition: transform 0.15s var(--ease); display: inline-block; }
+
+
+.nest-stats {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+}
+.nest-stat {
+  background: var(--card); border-radius: var(--radius-sm); padding: 12px;
+  box-shadow: var(--shadow); text-align: center;
+}
+.nest-stat .ns-num { font-size: 24px; font-weight: 700; }
+.nest-stat .ns-label { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.nest-stat .ns-hint { font-size: 10px; color: var(--text2); margin-top: 4px; line-height: 1.4; }
+.nest-reflection {
+  background: #fef9ee; border-radius: var(--radius-sm); padding: 12px 14px;
+  margin-bottom: 12px; font-size: 12px; color: #92400e; line-height: 1.6;
+  border-left: 3px solid var(--yellow);
+}
+
+
+.stuff-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+}
+.stuff-stat {
+  background: var(--card); border-radius: var(--radius-sm); padding: 10px 8px;
+  box-shadow: var(--shadow); text-align: center;
+}
+.stuff-stat .ss-num { font-size: 20px; font-weight: 700; }
+.stuff-stat .ss-label { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.cat-group { margin-bottom: 12px; }
+.cat-group-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 4px 6px; border-bottom: 1px solid var(--border);
+}
+.cat-group-header .cgh-icon { font-size: 16px; }
+.cat-group-header .cgh-label { font-size: 14px; font-weight: 600; flex: 1; margin-left: 6px; }
+.cat-group-header .cgh-count { font-size: 12px; color: var(--text3); margin-right: 10px; }
+.cat-group-header .cgh-total { font-size: 14px; font-weight: 600; color: var(--red); }
+.cat-group-items { display: flex; flex-direction: column; }
+.cat-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 4px;
+  border-bottom: 1px solid #f5f5f5; font-size: 13px;
+}
+.cat-item:last-child { border-bottom: none; }
+.cat-item .ci-note { flex: 1; min-width: 0; }
+.cat-item .ci-note .ci-name { font-weight: 500; }
+.cat-item .ci-note .ci-date { font-size: 11px; color: var(--text3); }
+.cat-item .ci-amount { font-weight: 600; white-space: nowrap; color: var(--text); }
+.stuff-reflection {
+  background: var(--card); border-radius: var(--radius-sm); padding: 12px 14px;
+  margin-top: 8px; font-size: 13px; color: var(--text2); line-height: 1.7;
+  box-shadow: var(--shadow);
+}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="header">
+      <div><div class="greeting" id="greeting">👋 下午好，<span id="user-name-display">用户</span></div><div class="date" id="header-date"></div></div>
+      <div style="font-size:12px;color:var(--text2);text-align:right;" id="total-net"></div>
+    </div>
+    <div id="debt-banner-container"></div>
+
+    <div class="budget-hero">
+      <div class="budget-hero-top">
+        <div class="countdown-badge">📅 距8月<span id="payday-num">15</span>日发薪还剩 <strong id="days-until-payday">27</strong> 天</div>
+        <div class="balance-badge">可用 <strong>¥<span id="available-balance">1,824</span></strong></div>
+      </div>
+      <div class="budget-hero-main">
+        <div class="ring-container">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <circle cx="55" cy="55" r="47" fill="none" stroke="#eee" stroke-width="9"/>
+            <circle id="budget-ring" cx="55" cy="55" r="47" fill="none" stroke="#2d9f6c" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 295.3" transform="rotate(-90 55 55)"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-recommend">建议</div>
+            <div class="ring-amount" id="ring-amount">¥50</div>
+            <div class="ring-sub">/天</div>
+          </div>
+        </div>
+        <div class="budget-detail">
+          <div class="detail-card recommend">
+            <div class="detail-card-label">💚 建议每天花</div>
+            <div class="detail-card-val" id="detail-recommend">¥50</div>
+            <div class="detail-card-hint">留400应急</div>
+          </div>
+          <div class="detail-card maximum">
+            <div class="detail-card-label">⚠️ 最多每天花</div>
+            <div class="detail-card-val max-val" id="detail-max">¥67</div>
+            <div class="detail-card-hint">花完一分不剩</div>
+          </div>
+        </div>
+      </div>
+      <div class="budget-today">
+        <div class="today-left">
+          <span class="today-label">今日已花</span>
+          <span class="today-val" id="today-spent-display">¥0</span>
+        </div>
+        <div class="today-right">
+          <span class="today-label">今日还能花</span>
+          <span class="today-val remaining" id="today-remaining-display">¥50</span>
+        </div>
+      </div>
+      <div class="budget-bar-wrap">
+        <div class="budget-bar"><div class="budget-bar-fill" id="budget-bar-fill" style="width:0%"></div></div>
+      </div>
+      <div class="budget-status-line good" id="budget-status">✅ 今天控制得很好</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">本月收入</div><div class="stat-value green" id="stat-income">¥0</div></div>
+      <div class="stat-card"><div class="stat-label">本月支出</div><div class="stat-value red" id="stat-expense">¥0</div></div>
+      <div class="stat-card"><div class="stat-label">总资产</div><div class="stat-value blue" id="stat-balance">¥0</div></div>
+      <div class="stat-card"><div class="stat-label">净资产</div><div class="stat-value purple" id="stat-networth">¥0</div></div>
+    </div>
+
+    <div class="quick-section"><div class="quick-title">💸 记一笔支出</div><div class="quick-grid" id="quick-grid"></div></div>
+    <div class="quick-section"><div class="quick-title">💰 记一笔收入</div><div class="income-quick-grid" id="income-quick-grid"></div></div>
+
+    <div class="goal-card" id="goal-card">
+      <div class="goal-top">
+        <span class="goal-title">🎯 每日预算打卡</span>
+        <span class="goal-streak" id="goal-streak">🔥 0天</span>
+      </div>
+      <div class="goal-bar-wrap">
+        <div class="goal-bar"><div class="goal-bar-fill" id="goal-bar-fill"></div></div>
+      </div>
+      <div class="goal-sub" id="goal-sub">今天还没花钱，继续加油</div>
+    </div>
+
+    <div class="recent-section"><div class="recent-title">最近记录</div><div class="txn-list" id="recent-txns"></div></div>
+  </div>
+
+  <!-- TRANSACTIONS -->
+  <div class="page" id="page-txns">
+    <div class="txn-page-header"><h2>账单</h2><div class="month-nav"><button onclick="changeMonth(-1)">◀</button><span id="txn-month-label"></span><button onclick="changeMonth(1)">▶</button></div></div>
+    <div class="filter-row" id="filter-row"></div>
+    <div class="txn-list" id="all-txns"></div>
+  </div>
+
+  <!-- MY STUFF -->
+  <div class="page" id="page-stuff">
+    <h2 style="font-size:18px;margin-bottom:2px;">🛍️ 我的东西</h2>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:14px;">直面每一笔消费</p>
+
+    <div class="stuff-stats" id="stuff-stats"></div>
+
+    <div class="purchase-total"><span class="pt-label">本月合计</span><span class="pt-value" id="stuff-total">¥0</span></div>
+    <div class="purchases-grid" id="purchases-grid"></div>
+  </div>
+
+  <!-- ANALYSIS -->
+  <div class="page analysis-page" id="page-analysis">
+    <h2>分析</h2>
+    <div id="profile-container"></div>
+
+    <div class="chart-card">
+      <div class="chart-title">📅 本周 vs 上周</div>
+      <div class="week-compare" id="week-compare"></div>
+    </div>
+    <div class="chart-card"><div class="chart-title">本月支出分类</div><div class="chart-wrap"><canvas id="pie-chart"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">近7天每日支出</div><div class="chart-wrap"><canvas id="bar-chart"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">理财建议</div><div class="advice-list" id="advice-list"></div></div>
+  </div>
+
+
+  <!-- MINGLI -->
+  <div class="page mingli-page" id="page-mingli">
+    <h2>🔮 命理财富</h2>
+    <p class="mingli-subtitle">八字 × 消费数据，从命盘看你的钱</p>
+
+
+    <div class="bazi-editor-toggle">
+      <button onclick="toggleBaziEditor()" id="bazi-edit-btn">✏️ 编辑我的命盘</button>
+    </div>
+    <div class="bazi-editor" id="bazi-editor">
+      <h3>自定义命盘</h3>
+      <div class="form-row">
+        <label>📎 上传八字分析文件（.md / .txt）——自动识别关键信息</label>
+        <div class="file-upload-area" onclick="document.getElementById('bazi-file-input').click()">
+          <div class="fu-icon">📄</div>
+          <div class="fu-text">点击上传或拖拽文件到这里</div>
+          <div class="fu-hint">支持 .md / .txt 格式</div>
+          <input type="file" id="bazi-file-input" accept=".md,.txt,.markdown" onchange="handleBaziFile(event)">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>日主五行</label>
+        <select id="bazi-daymaster" onchange="autoFillWealth()">
+          <option value="0">木</option><option value="1">火</option><option value="2">土</option>
+          <option value="3">金</option><option value="4" selected>水</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>五行格局（如：水火交战、金旺木弱）</label>
+        <input type="text" id="bazi-pattern" value="水火交战" placeholder="描述你的命盘格局">
+      </div>
+      <div class="form-row">
+        <label>财运特质（描述你和钱的关系）</label>
+        <textarea id="bazi-traits-input" placeholder="如：钱来得快去得也快，情绪驱动型消费...">钱来得快、去得也快。火为财星，对财富嗅觉灵敏但也容易冲动剁手。情绪驱动型消费——压力大时靠花钱解压。命盘不是守财奴型，适合开源而非死抠节流。</textarea>
+      </div>
+      <div class="form-row">
+        <label>年度特别提醒（如 2026 年注意事项）</label>
+        <textarea id="bazi-year-warning" placeholder="当年的命理提醒...">2026年是水火冲战最剧烈的一年，财运起伏极大。建议有余钱就转成固定资产或学习投资，不要留太多现金在手上。主动制造变化，不要被动等变化砸过来。</textarea>
+      </div>
+      <div class="form-actions">
+        <button class="btn-save" onclick="saveBaziProfile()">💾 保存命盘</button>
+        <button class="btn-reset" onclick="resetBaziProfile()">恢复默认</button>
+        <button class="btn-reset" onclick="toggleBaziEditor()">取消</button>
+      </div>
+    </div>
+
+    <div class="fortune-card" id="fortune-card"></div>
+
+    <div class="bazi-profile">
+      <h3>🧬 你的财富命盘</h3>
+      <div class="bazi-elements" id="bazi-elements-display"></div>
+      <div class="bazi-traits" id="bazi-traits"></div>
+    </div>
+
+    <div class="monthly-card" id="monthly-card"></div>
+    <div class="crossref-card" id="crossref-card"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page settings-page" id="page-settings">
+    <h2>设置</h2>
+    <div class="setting-card">
+      <h3>收入与预算</h3>
+      <div class="setting-row"><label>实习日薪</label><input type="number" id="set-daily-wage" value="200" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>每日餐补</label><input type="number" id="set-meal-subsidy" value="15" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>月工作天数</label><input type="number" id="set-work-days" value="22" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>发薪日</label><input type="number" id="set-payday" value="15" min="1" max="28" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>月固定支出</label><input type="number" id="set-fixed" value="3500" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>月储蓄目标</label><input type="number" id="set-save-goal" value="500" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>每日餐饮预算</label><input type="number" id="set-daily-food" value="35" onchange="saveSettings()"></div>
+    </div>
+    <div class="setting-card"><h3>账户管理</h3><div id="account-list"></div>
+      <div class="account-total" id="account-total" style="display:flex;justify-content:space-between;padding:12px 0;border-top:2px solid var(--border);margin-top:8px;font-weight:700;font-size:15px;"><span>合计可用</span><span id="account-total-val" style="color:var(--green)">¥0</span></div>
+      <div class="account-total" style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;color:var(--text3);"><span>含预留还款</span><span id="account-total-all">¥0</span></div>
+      <div class="add-account"><input type="text" id="new-account-name" placeholder="账户名"><input type="number" id="new-account-balance" placeholder="余额" style="width:100px;"><button class="btn-sm primary" onclick="addAccount()">添加</button></div>
+    </div>
+    <div class="setting-card"><h3>数据管理</h3>
+      <div class="setting-row"><label>导出 CSV</label><button class="btn-sm" onclick="exportData()">导出</button></div>
+      <div class="setting-row"><label>重置数据</label><button class="btn-sm danger" onclick="clearAllData()">重置</button></div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-item active" onclick="switchPage('home')"><span class="nav-icon">🏠</span>首页</button>
+  <button class="nav-item" onclick="switchPage('txns')"><span class="nav-icon">📋</span>账单</button>
+  <button class="nav-item" onclick="switchPage('stuff')"><span class="nav-icon">🛍️</span>我的东西</button>
+  <button class="nav-item" onclick="switchPage('analysis')"><span class="nav-icon">📊</span>分析</button>
+  <button class="nav-item" onclick="switchPage('mingli')"><span class="nav-icon">🔮</span>命理</button>
+  <button class="nav-item" onclick="switchPage('settings')"><span class="nav-icon">⚙️</span>设置</button>
+</nav>
+
+<div class="overlay" id="overlay" onclick="closeSheet(event)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div><div class="sheet-title" id="sheet-title"></div>
+    <div class="sheet-presets" id="sheet-presets"></div>
+    <div class="sheet-input-row"><input type="number" class="sheet-input" id="sheet-amount" placeholder="输入金额" inputmode="decimal"><button class="sheet-confirm" onclick="confirmTransaction()">确认</button></div>
+    <input type="text" class="sheet-note" id="sheet-note" placeholder="备注（比如买了什么，选填）">
+  </div>
+</div>
+<div id="toast-container"></div>
+
+<script>
+// ==================== CATEGORIES ====================
+var CATEGORIES = [
+  { id: 'food', icon: '🍜', label: '吃饭', presets: [15, 25, 35, 50, 80] },
+  { id: 'drink', icon: '🧋', label: '饮品', presets: [9, 13, 15, 18, 25] },
+  { id: 'transport', icon: '🚇', label: '交通', presets: [3, 6, 15, 25, 50] },
+  { id: 'social', icon: '🍻', label: '聚餐', presets: [50, 80, 120, 200, 300] },
+  { id: 'shopping', icon: '🛒', label: '购物', presets: [20, 50, 100, 200, 500] },
+  { id: 'digital', icon: '📱', label: '数码', presets: [20, 50, 200, 500, 1000] },
+  { id: 'entertainment', icon: '🎮', label: '娱乐', presets: [30, 50, 80, 150, 300] },
+  { id: 'tokens', icon: '🤖', label: 'Token充值', presets: [10, 20, 50, 100, 200] },
+  { id: 'rent', icon: '🏠', label: '房租', presets: [3500, 6000] },
+  { id: 'medical', icon: '💊', label: '医疗', presets: [30, 100, 500] },
+  { id: 'gift', icon: '🎁', label: '礼物', presets: [30, 50, 100, 200] },
+  { id: 'utilities', icon: '⚡', label: '水电', presets: [50, 100, 200] },
+  { id: 'other', icon: '📌', label: '其他', presets: [10, 30, 50, 100] },
+];
+
+var INCOME_CATEGORIES = [
+  { id: 'salary', icon: '💰', label: '工资', presets: [200, 4400, 4730] },
+  { id: 'meal_subsidy', icon: '🍱', label: '餐补', presets: [15, 75, 330] },
+  { id: 'gift_money', icon: '🧧', label: '红包', presets: [100, 200, 500] },
+  { id: 'borrow', icon: '🤝', label: '借款', presets: [1000, 3000, 6000] },
+  { id: 'refund', icon: '💳', label: '退款', presets: [10, 50, 100] },
+  { id: 'other_income', icon: '📥', label: '其他收入', presets: [50, 100, 500] },
+];
+
+// "Shopping" categories for the 我的东西 page
+var SHOPPING_CATS = ['shopping', 'digital', 'entertainment', 'gift'];
+
+// ==================== DATA ====================
+var DEFAULT_DATA = {
+  accounts: [],
+  transactions: [],
+  settings: { dailyWage: 0, mealSubsidy: 0, workDays: 22, payday: 15, monthlyFixed: 0, saveGoal: 0, dailyFoodBudget: 50 },
+  nextId: 1,
+};
+
+var state = loadData();
+var currentPage = 'home';
+var selectedCategory = null;
+var selectedType = 'expense';
+var txnMonth = new Date().getMonth();
+var txnYear = new Date().getFullYear();
+var txnFilter = 'all';
+var pieChart = null, barChart = null;
+
+function loadData() {
+  try { var r = localStorage.getItem('yingzi_finance_v3'); if (r) return JSON.parse(r); } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+function saveData() { localStorage.setItem('yingzi_finance_v3', JSON.stringify(state)); }
+
+// ==================== HELPERS ====================
+function fm(n) { return n.toLocaleString('zh-CN'); }
+function today() { return new Date().toISOString().slice(0,10); }
+function mk(y,m) { return y+'-'+String(m+1).padStart(2,'0'); }
+
+function txnsInMonth(y,m) { var p=mk(y,m); return state.transactions.filter(function(t){return t.date.startsWith(p);}); }
+function txnsToday() { return state.transactions.filter(function(t){return t.date===today();}); }
+function monthSummary(y,m) {
+  var tx=txnsInMonth(y,m), inc=0, exp=0;
+  tx.forEach(function(t){ if(t.type==='income') inc+=t.amount; else exp+=t.amount; });
+  return {income:inc, expense:exp, net:inc-exp};
+}
+function totalBalance() { return state.accounts.reduce(function(s,a){return s+(a.earmarked?0:(a.balance||0));},0); }
+function totalBorrow() { return state.transactions.filter(function(t){return t.type==='income'&&t.category==='borrow';}).reduce(function(s,t){return s+t.amount;},0); }
+function todayExpense() { return txnsToday().filter(function(t){return t.type==='expense';}).reduce(function(s,t){return s+t.amount;},0); }
+function todayFoodExpense() { return txnsToday().filter(function(t){return t.type==='expense'&&(t.category==='food'||t.category==='drink');}).reduce(function(s,t){return s+t.amount;},0); }
+function catLabel(id) { var a=CATEGORIES.concat(INCOME_CATEGORIES).find(function(x){return x.id===id;}); return a?a.icon+' '+a.label:id; }
+function catIcon(id) { var a=CATEGORIES.concat(INCOME_CATEGORIES).find(function(x){return x.id===id;}); return a?a.icon:'📌'; }
+function catInfo(id) { return CATEGORIES.concat(INCOME_CATEGORIES).find(function(x){return x.id===id;}); }
+
+// Payday calculation
+function daysUntilPayday() {
+  var now=new Date(), d=now.getDate(), payday=state.settings.payday||15;
+  var y=now.getFullYear(), m=now.getMonth();
+  if(d>=payday){ m++; if(m>11){m=0;y++;} }
+  var target=new Date(y,m,payday);
+  return Math.ceil((target-now)/(1000*60*60*24));
+}
+function getAvailableBalance() {
+  return state.accounts.filter(function(a){return !a.earmarked;}).reduce(function(s,a){return s+(a.balance||0);},0);
+}
+function getDailySurvivalBudget() {
+  var bal=getAvailableBalance(), days=daysUntilPayday();
+  return days>0?Math.floor(bal/days):0;
+}
+function getRecommendedDaily() {
+  var bal=getAvailableBalance(), days=daysUntilPayday();
+  if(days<=0) return 0;
+  var rec=Math.floor((bal-400)/days/5)*5;
+  if(rec<=0) rec=Math.floor(bal/days*0.75/5)*5;
+  return Math.max(0,rec);
+}
+function getMonthlyDisposable() {
+  var s=state.settings;
+  return (s.dailyWage*s.workDays + s.mealSubsidy*s.workDays) - s.monthlyFixed - s.saveGoal;
+}
+
+// ==================== RENDER ====================
+
+// ==================== 命理 ====================
+var GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+var ZHI = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+var GAN_WX = [0,0,1,1,2,2,3,3,4,4]; // 0=木 1=火 2=土 3=金 4=水
+var ZHI_WX = [4,2,0,0,2,1,1,2,3,3,2,4];
+var WX_NAMES = ['木','火','土','金','水'];
+var WX_EMOJI = ['🌿','🔥','⛰️','⚙️','💧'];
+
+function getDayGanZhi(date) {
+  var ref = new Date(1900, 0, 1); // 甲戌日
+  var diff = Math.floor((date - ref) / 86400000);
+  return ((diff + 10) % 60 + 60) % 60;
+}
+function getGanZhiString(idx) {
+  return GAN[idx % 10] + ZHI[idx % 12];
+}
+function getDayWuXing(idx) {
+  return GAN_WX[idx % 10];
+}
+
+
+// ==================== Bazi Profile ====================
+var DEFAULT_BAZI = {
+  dayMaster: 4,
+  pattern: '',
+  traits: '',
+  yearWarning: '',
+};
+
+function getBaziProfile() {
+  try {
+    var raw = localStorage.getItem('yingzi_bazi_profile');
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_BAZI));
+}
+
+function saveBaziProfile() {
+  var profile = {
+    dayMaster: parseInt(document.getElementById('bazi-daymaster').value),
+    pattern: document.getElementById('bazi-pattern').value.trim(),
+    traits: document.getElementById('bazi-traits-input').value.trim(),
+    yearWarning: document.getElementById('bazi-year-warning').value.trim(),
+  };
+  localStorage.setItem('yingzi_bazi_profile', JSON.stringify(profile));
+  document.getElementById('bazi-editor').classList.remove('open');
+  renderMingli();
+  showToast('✅ 命盘已保存');
+}
+
+function resetBaziProfile() {
+  localStorage.removeItem('yingzi_bazi_profile');
+  renderBaziEditorForm();
+  document.getElementById('bazi-editor').classList.remove('open');
+  renderMingli();
+  showToast('已恢复默认命盘');
+}
+
+function toggleBaziEditor() {
+  var el = document.getElementById('bazi-editor');
+  if (el.classList.contains('open')) {
+    el.classList.remove('open');
+  } else {
+    renderBaziEditorForm();
+    el.classList.add('open');
+  }
+}
+
+function renderBaziEditorForm() {
+  var bp = getBaziProfile();
+  document.getElementById('bazi-daymaster').value = bp.dayMaster;
+  document.getElementById('bazi-pattern').value = bp.pattern;
+  document.getElementById('bazi-traits-input').value = bp.traits;
+  document.getElementById('bazi-year-warning').value = bp.yearWarning;
+}
+
+function autoFillWealth() {
+  // Called when daymaster changes - no UI change needed, fortune calc is dynamic
+}
+
+function handleBaziFile(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var text = e.target.result;
+    var parsed = parseBaziText(text);
+    if (parsed.dayMaster >= 0) document.getElementById('bazi-daymaster').value = parsed.dayMaster;
+    if (parsed.pattern) document.getElementById('bazi-pattern').value = parsed.pattern;
+    if (parsed.traits) document.getElementById('bazi-traits-input').value = parsed.traits;
+    if (parsed.yearWarning) document.getElementById('bazi-year-warning').value = parsed.yearWarning;
+    showToast(parsed.dayMaster >= 0 ? '✅ 已识别命盘信息，请检查后保存' : '⚠️ 未能完全识别，请手动填写');
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function parseBaziText(text) {
+  var result = { dayMaster: -1, pattern: '', traits: '', yearWarning: '' };
+
+  // Detect day master
+  var dmPatterns = [
+    { re: /日主[为是]?\s*([水火木金土])/, idx: 1 },
+    { re: /日元[为是]?\s*([水火木金土])/, idx: 1 },
+    { re: /日干[为是]?\s*([水火木金土])/, idx: 1 },
+    { re: /主气[·\s]*([水火木金土])/, idx: 1 },
+    { re: /([水火木金土])\s*[旺强]/, idx: 1 }, // e.g. "水旺" in element list
+    { re: /五行.{0,10}日主.{0,5}([水火木金土])/, idx: 1 },
+  ];
+  for (var i = 0; i < dmPatterns.length; i++) {
+    var m = text.match(dmPatterns[i].re);
+    if (m) {
+      var elMap = { '木':0, '火':1, '土':2, '金':3, '水':4 };
+      result.dayMaster = elMap[m[dmPatterns[i].idx]] !== undefined ? elMap[m[dmPatterns[i].idx]] : -1;
+      break;
+    }
+  }
+
+  // Detect pattern (element clash)
+  var patternRe = /(?:五行|命盘|格局|格局[：:])[^。\n]{0,30}(.{1,3}[水火木金土].{1,3}[水火木金土].{1,3})/;
+  var pm = text.match(patternRe);
+  if (pm) result.pattern = pm[1].trim();
+  else {
+    // Fallback: look for "X旺" or "X强" pattern
+    var fallback = text.match(/([水火木金土]{2,4}(?:交战|相激|相冲|对峙|交战|并存|两旺|旺.{0,3}[水火木金土]旺))/);
+    if (fallback) result.pattern = fallback[1].trim();
+  }
+
+  // Detect wealth traits
+  var traitRe = /(?:财运|花钱|消费|金钱).{0,40}([^。\n]{20,200})/;
+  var tm = text.match(traitRe);
+  if (tm) result.traits = tm[1].trim().slice(0, 200);
+
+  // Detect year warning
+  var yearRe = /(?:2026|今年).{0,5}(?:注意|提醒|警告|建议|忠告|特别).{0,100}([^。\n]{30,300})/;
+  var ym = text.match(yearRe);
+  if (ym) result.yearWarning = ym[1].trim().slice(0, 300);
+
+  return result;
+}
+
+function renderMingli() {
+  var now = new Date();
+  var gzIdx = getDayGanZhi(now);
+  var gzStr = getGanZhiString(gzIdx);
+  var dayWx = getDayWuXing(gzIdx);
+  var dayWxName = WX_NAMES[dayWx];
+  var dayWxEmoji = WX_EMOJI[dayWx];
+
+  // Dynamic fortune calculation based on user's day master
+  var bp = getBaziProfile();
+  var dm = bp.dayMaster; // user's day master
+  var wealthEl = (dm + 2) % 5; // wealth star = what day master controls
+  var careerEl = (dm + 3) % 5; // career star
+  var resourceEl = (dm + 4) % 5; // resource star (generates DM)
+  var outputEl = (dm + 1) % 5; // output star
+  var peerEl = dm; // peer star
+
+  var dayWxName = WX_NAMES[dayWx];
+  var welName = WX_NAMES[wealthEl];
+
+  var fortuneIdx, fortuneLabel, fortuneDesc, goodTags, badTags;
+  if (dayWx === wealthEl) {
+    fortuneIdx = '⭐⭐'; fortuneLabel = '谨慎';
+    fortuneDesc = '今天是<strong>'+dayWxName+'日</strong>，恰逢你的财星（'+welName+'）被引动，购物欲会特别强。看到喜欢的东西容易冲动下单。建议把想买的东西记下来，明天再决定。';
+    goodTags = [{t:'记账',c:'good'},{t:'做预算',c:'good'},{t:'整理账单',c:'good'}];
+    badTags = [{t:'冲动购物',c:'bad'},{t:'大额消费',c:'bad'},{t:'刷购物App',c:'bad'}];
+  } else if (dayWx === peerEl) {
+    fortuneIdx = '⭐⭐⭐'; fortuneLabel = '一般';
+    fortuneDesc = '今天是<strong>'+dayWxName+'日</strong>，比劫当令，情绪容易起伏。可能会因为压力或无聊而报复性消费。建议找免费的解压方式——散步、运动、看书都行。';
+    goodTags = [{t:'运动',c:'good'},{t:'做饭',c:'good'},{t:'读书',c:'good'}];
+    badTags = [{t:'暴饮暴食',c:'bad'},{t:'情绪消费',c:'bad'},{t:'借钱',c:'bad'}];
+  } else if (dayWx === outputEl) {
+    fortuneIdx = '⭐⭐⭐⭐'; fortuneLabel = '不错';
+    fortuneDesc = '今天是<strong>'+dayWxName+'日</strong>，食伤当令，思维活跃、创意充沛。很适合做财务规划、学习理财知识、想新的赚钱点子。花钱冲动较低。';
+    goodTags = [{t:'学习理财',c:'good'},{t:'制定计划',c:'good'},{t:'想赚钱点子',c:'good'}];
+    badTags = [{t:'过度分析',c:'bad'},{t:'拖延决策',c:'bad'}];
+  } else if (dayWx === resourceEl) {
+    fortuneIdx = '⭐⭐⭐⭐⭐'; fortuneLabel = '很好';
+    fortuneDesc = '今天是<strong>'+dayWxName+'日</strong>，印星护身，自制力最强。更容易守住钱包、拒绝诱惑。适合存钱、还债、砍掉不必要的订阅。今天做的财务决定会比较理性。';
+    goodTags = [{t:'存钱',c:'good'},{t:'还债',c:'good'},{t:'砍订阅',c:'good'},{t:'谈判',c:'good'}];
+    badTags = [{t:'借钱出去',c:'bad'}];
+  } else {
+    fortuneIdx = '⭐⭐⭐⭐'; fortuneLabel = '稳定';
+    fortuneDesc = '今天是<strong>'+dayWxName+'日</strong>，官星当令，适合按部就班。不太会有大的消费冲动，维持预算、正常生活就是最好的策略。';
+    goodTags = [{t:'按预算生活',c:'good'},{t:'日常工作',c:'good'}];
+    badTags = [{t:'打破常规',c:'bad'}];
+  }
+
+  // Fortune card
+  var fc = document.getElementById('fortune-card');
+  fc.innerHTML = '<div class="fortune-header"><div><div class="fortune-title">🔮 今日财运 · '+gzStr+'日（'+dayWxName+'日）</div></div><div class="fortune-date">'+(now.getMonth()+1)+'月'+now.getDate()+'日</div></div>'+
+    '<div class="fortune-body"><div class="fortune-index"><div class="fortune-index-val">'+fortuneIdx+'</div><div class="fortune-index-label">'+fortuneLabel+'</div></div>'+
+    '<div class="fortune-detail">'+fortuneDesc+'<div class="fortune-tags"><span style="font-size:11px;opacity:0.7;">宜：</span>'+goodTags.map(function(t){return '<span class="fortune-tag '+t.c+'">'+t.t+'</span>';}).join('')+'</div><div class="fortune-tags"><span style="font-size:11px;opacity:0.7;">忌：</span>'+badTags.map(function(t){return '<span class="fortune-tag '+t.c+'">'+t.t+'</span>';}).join('')+'</div></div></div>';
+
+  // Dynamic element display
+  var bp = getBaziProfile();
+  var dm = bp.dayMaster;
+  var elementConfigs = [
+    { el: dm, label: '日主·旺', cssClass: WX_NAMES[dm] === '水' ? 'el-water' : WX_NAMES[dm] === '火' ? 'el-fire' : WX_NAMES[dm] === '木' ? 'el-wood' : WX_NAMES[dm] === '金' ? 'el-metal' : 'el-earth' },
+    { el: (dm+2)%5, label: '财星·旺', cssClass: WX_NAMES[(dm+2)%5] === '水' ? 'el-water' : WX_NAMES[(dm+2)%5] === '火' ? 'el-fire' : WX_NAMES[(dm+2)%5] === '木' ? 'el-wood' : WX_NAMES[(dm+2)%5] === '金' ? 'el-metal' : 'el-earth' },
+    { el: (dm+1)%5, label: '食伤', cssClass: WX_NAMES[(dm+1)%5] === '水' ? 'el-water' : WX_NAMES[(dm+1)%5] === '火' ? 'el-fire' : WX_NAMES[(dm+1)%5] === '木' ? 'el-wood' : WX_NAMES[(dm+1)%5] === '金' ? 'el-metal' : 'el-earth' },
+    { el: (dm+3)%5, label: '官星', cssClass: WX_NAMES[(dm+3)%5] === '水' ? 'el-water' : WX_NAMES[(dm+3)%5] === '火' ? 'el-fire' : WX_NAMES[(dm+3)%5] === '木' ? 'el-wood' : WX_NAMES[(dm+3)%5] === '金' ? 'el-metal' : 'el-earth' },
+    { el: (dm+4)%5, label: '印星', cssClass: WX_NAMES[(dm+4)%5] === '水' ? 'el-water' : WX_NAMES[(dm+4)%5] === '火' ? 'el-fire' : WX_NAMES[(dm+4)%5] === '木' ? 'el-wood' : WX_NAMES[(dm+4)%5] === '金' ? 'el-metal' : 'el-earth' },
+  ];
+  var elDisplay = document.getElementById('bazi-elements-display');
+  elDisplay.innerHTML = elementConfigs.map(function(ec) {
+    return '<div class="bazi-element '+ec.cssClass+'"><div class="el-icon">'+WX_EMOJI[ec.el]+'</div><div class="el-name">'+WX_NAMES[ec.el]+'</div><div class="el-level">'+ec.label+'</div></div>';
+  }).join('');
+
+  // Bazi traits (data-driven)
+  var bp = getBaziProfile();
+  var dmName = WX_NAMES[bp.dayMaster];
+  var welName = WX_NAMES[(bp.dayMaster + 2) % 5];
+  var bt = document.getElementById('bazi-traits');
+  bt.innerHTML = '<strong>五行格局：'+bp.pattern+'</strong><br>你的命盘<strong>日主为'+dmName+'</strong>，财星为<strong>'+welName+'</strong>。'+
+    bp.traits.replace(/\n/g,'<br>') +
+    '<br><br>⚠️ <strong>年度特别提醒</strong>：'+bp.yearWarning.replace(/\n/g,'<br>');
+
+  // Monthly card
+  var mc = document.getElementById('monthly-card');
+  var monthNames = ['','一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  var m = now.getMonth() + 1;
+  var monthTheme, monthAdvice;
+  if (m >= 5 && m <= 7) {
+    monthTheme = '☀️ 夏季火旺 · 消费冲动高发期';
+    monthAdvice = '这几个月火气最旺，你的财星被持续引动。购物欲、食欲都会飙升。<strong>特别警告：</strong>不要碰大额数码产品、不要囤货、不要因为"觉得自己值得"而过度奖励自己。每天都看看这个 App 的今日预算。';
+  } else if (m >= 8 && m <= 10) {
+    monthTheme = '🍂 秋季金旺 · 克制力回升';
+    monthAdvice = '入秋后金气渐旺，你的自制力会自然回升。这是存钱和规划的好季节。利用这段时间建立储蓄习惯，为冬天做准备。';
+  } else if (m >= 11 || m <= 1) {
+    monthTheme = '❄️ 冬季水旺 · 情绪波动期';
+    monthAdvice = '冬天水旺，你的情绪容易低落，可能通过花钱来填补空虚感。注意：这不是真的需要，是命盘在说话。找温暖的人和事，而不是温暖的商品。';
+  } else {
+    monthTheme = '🌸 春季木旺 · 生发规划期';
+    monthAdvice = '春天木旺，你的思维活跃、创造力强。适合做年度财务规划、学习新技能、开拓收入来源。花钱冲动相对较低，是播种的季节。';
+  }
+  mc.innerHTML = '<h3>📅 '+monthNames[m]+'忠告 · '+monthTheme+'</h3><p>'+monthAdvice+'</p>';
+
+  // Cross-ref card - compare spending with destiny
+  var cr = document.getElementById('crossref-card');
+  var thisMonthTx = state.transactions.filter(function(t){return t.type==='expense'&&t.date.startsWith(mk(now.getFullYear(),now.getMonth()));});
+  var totalExp = thisMonthTx.reduce(function(s,t){return s+t.amount;},0);
+  var totalTxn = thisMonthTx.length;
+  var avgAmt = totalTxn > 0 ? Math.round(totalExp / totalTxn) : 0;
+  var digitalSpent = thisMonthTx.filter(function(t){return t.category==='digital';}).reduce(function(s,t){return s+t.amount;},0);
+  var shopSpent = thisMonthTx.filter(function(t){return t.category==='shopping';}).reduce(function(s,t){return s+t.amount;},0);
+  var foodSpent = thisMonthTx.filter(function(t){return t.category==='food'||t.category==='drink';}).reduce(function(s,t){return s+t.amount;},0);
+
+  var insightText = '';
+  if (totalExp === 0) {
+    insightText = '📝 本月还没有消费记录。开始记账后，这里会对比你的实际消费和命盘预测，看看你的花钱模式是否和八字一致。';
+  } else {
+    var lines = [];
+    lines.push('📊 本月共消费 <strong>¥'+fm(totalExp)+'</strong>（'+totalTxn+'笔），平均单笔 ¥'+fm(avgAmt)+'。');
+    if (digitalSpent > 0) lines.push('📱 数码支出 ¥'+fm(digitalSpent)+' —— 你的命盘确实显示对新鲜科技产品有天然吸引力。');
+    if (shopSpent > 200) lines.push('🛒 购物支出 ¥'+fm(shopSpent)+' —— 火日财星引动时最容易冲动，下次购物前看看命理页的今日财运。');
+    if (foodSpent > 500) lines.push('🍜 餐饮支出 ¥'+fm(foodSpent)+' 偏高 —— 水火交战情绪化时确实容易靠吃来解压。试试用运动替代。');
+    if (avgAmt > 100) lines.push('⚠️ 单笔金额偏高（¥'+fm(avgAmt)+'），典型的"大进大出"模式，和命盘完全吻合。试试把大额消费拆成小额分次。');
+    lines.push('💡 <strong>命理建议：</strong>你的命盘适合"开源"而非"节流"。与其痛苦地省钱，不如同时想办法多赚——兼职、副业、技能变现，都是你的强项。');
+    insightText = lines.join('<br>');
+  }
+
+  cr.innerHTML = '<h3>🔗 消费 vs 命盘对照</h3>'+
+    '<div class="crossref-row"><span class="cr-label">本月支出</span><span class="cr-val" style="color:var(--red)">¥'+fm(totalExp)+'</span></div>'+
+    '<div class="crossref-row"><span class="cr-label">交易笔数</span><span class="cr-val">'+totalTxn+' 笔</span></div>'+
+    '<div class="crossref-row"><span class="cr-label">平均单笔</span><span class="cr-val">¥'+fm(avgAmt)+'</span></div>'+
+    '<div class="crossref-row"><span class="cr-label">今日五行</span><span class="cr-val">'+dayWxEmoji+' '+dayWxName+'日</span></div>'+
+    '<div class="crossref-insight">'+insightText+'</div>';
+}
+
+
+
+function updateGreeting() {
+  var now = new Date();
+  var h = now.getHours();
+  var greet = h < 6 ? '🌙 夜深了' : h < 9 ? '☀️ 早上好' : h < 12 ? '🌤️ 上午好' : h < 14 ? '🌞 中午好' : h < 18 ? '🌤️ 下午好' : h < 21 ? '🌅 晚上好' : '🌙 夜深了';
+  document.getElementById('greeting').innerHTML = greet + '，<span id="user-name-display">用户</span>';
+}
+
+function renderGoalCard() {
+  var surv = getDailySurvivalBudget() || 50;
+  var rec = getRecommendedDaily();
+  var todaySpent = todayExpense();
+  var budget = rec > 0 ? rec : surv;
+  var pct = budget > 0 ? Math.min(100, Math.round(todaySpent / budget * 100)) : 0;
+
+  // Calculate streak
+  var streak = 0;
+  var now = new Date();
+  for (var i = 1; i <= 30; i++) {
+    var d = new Date(); d.setDate(d.getDate() - i);
+    var ds = d.toISOString().slice(0, 10);
+    var dayTxns = state.transactions.filter(function(t) { return t.date === ds; });
+    var dayExp = dayTxns.filter(function(t) { return t.type === 'expense'; }).reduce(function(s, t) { return s + t.amount; }, 0);
+    // Consider day under budget if spent < recommended (or spent nothing)
+    if (dayTxns.length === 0) { streak++; continue; }
+    if (dayExp <= budget) { streak++; }
+    else break;
+  }
+
+  document.getElementById('goal-bar-fill').style.width = Math.min(100, pct) + '%';
+  if (pct > 100) {
+    document.getElementById('goal-bar-fill').style.background = 'linear-gradient(90deg, var(--red), #f87171)';
+    document.getElementById('goal-sub').textContent = '超预算了，明天注意哦';
+  } else if (pct > 80) {
+    document.getElementById('goal-bar-fill').style.background = 'linear-gradient(90deg, var(--yellow), #fbbf24)';
+    document.getElementById('goal-sub').textContent = '快花完了，还剩 ¥' + (budget - todaySpent);
+  } else if (todaySpent > 0) {
+    document.getElementById('goal-bar-fill').style.background = 'linear-gradient(90deg, var(--green), #4ade80)';
+    document.getElementById('goal-sub').textContent = '今天花了 ¥' + todaySpent + '，还有 ¥' + (budget - todaySpent);
+  } else {
+    document.getElementById('goal-bar-fill').style.background = 'linear-gradient(90deg, var(--green), #4ade80)';
+    document.getElementById('goal-sub').textContent = '今天还没花钱，继续保持';
+  }
+
+  if (streak > 0) {
+    document.getElementById('goal-streak').textContent = '🔥 连续' + streak + '天';
+    document.getElementById('goal-streak').style.color = streak >= 7 ? 'var(--green)' : streak >= 3 ? 'var(--yellow)' : 'var(--text2)';
+  } else {
+    document.getElementById('goal-streak').textContent = '从今天开始';
+    document.getElementById('goal-streak').style.color = 'var(--text3)';
+  }
+}
+
+function renderAll() { renderHome(); renderTransactions(); renderStuff(); renderSettings(); }
+
+function renderHome() {
+  var now=new Date(), h=now.getHours(), greet=h<12?'早上好':h<18?'下午好':'晚上好';
+  document.getElementById('greeting').innerHTML='👋 '+greet+'，<span id="user-name-display">用户</span>';
+  var days=['日','一','二','三','四','五','六'];
+  document.getElementById('header-date').textContent=now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 周'+days[now.getDay()];
+
+  // Net worth
+  var bal=totalBalance(), borrow=totalBorrow(), net=bal-borrow;
+  var netEl=document.getElementById('total-net');
+  netEl.innerHTML='净资产<br><strong style="font-size:15px;color:'+(net<0?'var(--red)':'var(--green)')+'">¥'+fm(net)+'</strong>';
+
+  // Debt banner
+  var db=document.getElementById('debt-banner-container');
+  if(borrow>0) {
+    var dismissed = sessionStorage.getItem('debt_dismissed');
+    if (!dismissed) {
+      db.innerHTML='<div class="debt-banner" id="debt-banner-el">💳 还欠猪猪侠 <strong>¥'+fm(borrow-3000)+'</strong>（共 ¥'+fm(borrow)+'，已预留 ¥3,000）<span style="cursor:pointer;margin-left:8px;opacity:0.5;font-size:16px;" onclick="var d=document.getElementById("debt-banner-el");d.style.display="none";sessionStorage.setItem("debt_dismissed","1");">×</span></div>';
+    }
+  }
+  else db.innerHTML='';
+
+  // Budget hero
+  var dailysurv=getDailySurvivalBudget(), daysleft=daysUntilPayday(), avail=getAvailableBalance();
+  var recDaily = Math.max(0, Math.floor((avail - 400) / daysleft / 5) * 5);
+  recDaily = recDaily > 0 ? recDaily : Math.floor(dailysurv * 0.75 / 5) * 5;
+  if (recDaily >= dailysurv) recDaily = Math.floor(dailysurv * 0.8 / 5) * 5;
+
+  document.getElementById('days-until-payday').textContent=daysleft;
+  document.getElementById('payday-num').textContent=state.settings.payday;
+  document.getElementById('available-balance').textContent=fm(avail);
+  document.getElementById('detail-recommend').textContent='¥'+recDaily;
+  document.getElementById('detail-max').textContent='¥'+dailysurv;
+
+  // Ring - show today's spending vs recommended
+  var spent=todayExpense(), remaining=Math.max(0,recDaily-spent);
+  var pct=recDaily>0?Math.min(1,spent/recDaily):0;
+  var circ=2*Math.PI*47, dash=circ*pct;
+  var ring=document.getElementById('budget-ring');
+  var rc='var(--green)', st='✅ 今天控制得很好', scl='good';
+  if(spent>0&&pct>1){rc='var(--red)';st='🔴 今天超了建议预算';scl='danger';}
+  else if(pct>0.8){rc='var(--yellow)';st='⚠️ 快接近建议线了';scl='warn';}
+  else if(spent===0){st='✅ 今天还没花钱';}
+  ring.setAttribute('stroke',rc);
+  ring.setAttribute('stroke-dasharray',dash+' '+circ);
+  document.getElementById('ring-amount').textContent='¥'+recDaily;
+  document.getElementById('ring-amount').style.color=pct>=1?'var(--red)':'var(--green)';
+
+  document.getElementById('today-spent-display').textContent='¥'+spent;
+  document.getElementById('today-remaining-display').textContent='¥'+remaining;
+  document.getElementById('today-remaining-display').style.color=pct>=1?'var(--red)':'var(--green)';
+
+  var barEl=document.getElementById('budget-bar-fill');
+  barEl.style.width=(pct*100)+'%';
+  barEl.style.background=pct>=1?'var(--red)':pct>0.8?'var(--yellow)':'var(--green)';
+
+  var bs=document.getElementById('budget-status'); bs.textContent=st; bs.className='budget-status-line '+scl;
+
+  // Monthly summary
+  var sum=monthSummary(now.getFullYear(),now.getMonth());
+  document.getElementById('stat-income').textContent='¥'+fm(sum.income);
+  document.getElementById('stat-expense').textContent='¥'+fm(sum.expense);
+  document.getElementById('stat-balance').textContent='¥'+fm(bal);
+  document.getElementById('stat-networth').textContent='¥'+fm(net);
+
+  // Grids
+  var g=document.getElementById('quick-grid'); g.innerHTML='';
+  CATEGORIES.forEach(function(c){
+    var b=document.createElement('div'); b.className='quick-btn';
+    b.innerHTML='<span class="icon">'+c.icon+'</span><span class="label">'+c.label+'</span>';
+    b.onclick=function(){openSheet(c,'expense');}; g.appendChild(b);
+  });
+  var ig=document.getElementById('income-quick-grid'); ig.innerHTML='';
+  INCOME_CATEGORIES.forEach(function(c){
+    var b=document.createElement('div'); b.className='income-quick-btn';
+    b.innerHTML='<span class="icon">'+c.icon+'</span><span class="label">'+c.label+'</span>';
+    b.onclick=function(){openSheet(c,'income');}; ig.appendChild(b);
+  });
+
+  // Goal card
+  renderGoalCard();
+
+  // Recent
+  var rl=document.getElementById('recent-txns');
+  var recent=state.transactions.slice().sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id;}).slice(0,6);
+  if(recent.length===0) rl.innerHTML='<div class="empty"><div class="empty-icon">📝</div><p>还没有记录<br><span style="font-size:11px;color:var(--text3);">点上方按钮，2秒记一笔</span></p></div>';
+  else rl.innerHTML=recent.map(txnHTML).join('');
+}
+
+function txnHTML(t) {
+  var inc=t.type==='income', cls=inc?'txn-income':'txn-expense', sign=inc?'+':'-';
+  return '<div class="txn-item"><div class="txn-icon">'+catIcon(t.category)+'</div><div class="txn-info"><div class="txn-cat">'+catLabel(t.category)+'</div><div class="txn-date">'+t.date.slice(5)+(t.note?' · '+t.note:'')+'</div></div><div class="txn-amount '+cls+'">'+sign+'¥'+fm(t.amount)+'</div><button class="txn-delete" onclick="event.stopPropagation();del('+t.id+')">✕</button></div>';
+}
+
+function renderTransactions() {
+  document.getElementById('txn-month-label').textContent=txnYear+'年'+(txnMonth+1)+'月';
+  var fr=document.getElementById('filter-row');
+  var filters=[{id:'all',label:'全部'},{id:'expense',label:'支出'},{id:'income',label:'收入'}];
+  CATEGORIES.slice(0,10).forEach(function(c){filters.push({id:c.id,label:c.icon+' '+c.label});});
+  fr.innerHTML=filters.map(function(f){return '<span class="filter-chip'+(txnFilter===f.id?' active':'')+'" onclick="setFilter(\''+f.id+'\')">'+f.label+'</span>';}).join('');
+
+  var tx=txnsInMonth(txnYear,txnMonth);
+  if(txnFilter==='expense') tx=tx.filter(function(t){return t.type==='expense';});
+  else if(txnFilter==='income') tx=tx.filter(function(t){return t.type==='income';});
+  else if(txnFilter!=='all') tx=tx.filter(function(t){return t.category===txnFilter;});
+  tx.sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id;});
+
+  var list=document.getElementById('all-txns');
+  if(tx.length===0){list.innerHTML='<div class="empty"><div class="empty-icon">📭</div><p>这个月还没有记录<br><span style="font-size:11px;color:var(--text3);">回到首页，开始记第一笔吧</span></p></div>';return;}
+  var html='',ld='';
+  tx.forEach(function(t){
+    if(t.date!==ld){ld=t.date;var d=new Date(t.date),ds=['日','一','二','三','四','五','六'];html+='<div style="font-size:12px;color:var(--text3);padding:8px 4px 4px;font-weight:500;">'+t.date.slice(5)+' 周'+ds[d.getDay()]+'</div>';}
+    html+=txnHTML(t);
+  });
+  list.innerHTML=html;
+}
+
+// ==================== MY STUFF ====================
+function renderStuff() {
+  var now=new Date();
+  var stuff=state.transactions.filter(function(t){
+    return t.type==='expense' && SHOPPING_CATS.indexOf(t.category)>=0;
+  }).sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id;});
+
+  var thisMonth=stuff.filter(function(t){return t.date.startsWith(mk(now.getFullYear(),now.getMonth()));});
+  var total=thisMonth.reduce(function(s,t){return s+t.amount;},0);
+  document.getElementById('stuff-total').textContent='¥'+fm(total);
+
+  var grid=document.getElementById('purchases-grid');
+  if(stuff.length===0){grid.innerHTML='<div class="purchase-empty"><div class="empty-icon">🛒</div><p>还没有购物记录<br><span style="font-size:11px;color:var(--text3);">在首页快速记账，买东西时记得加备注哦</span></p></div>';return;}
+
+  grid.innerHTML=stuff.map(function(t){
+    var label=catLabel(t.category).replace(/^[^ ]+ /,'');
+    return '<div class="purchase-card"><div class="p-icon">'+catIcon(t.category)+'</div><div class="p-name">'+(t.note||'未命名')+'</div><div class="p-price">¥'+fm(t.amount)+'</div><div class="p-date">'+t.date.slice(5)+'</div><span class="p-cat">'+label+'</span></div>';
+  }).join('');
+}
+
+
+
+// ==================== ANALYSIS ====================
+function renderAnalysis() {
+  var now=new Date(), tx=txnsInMonth(now.getFullYear(),now.getMonth()).filter(function(t){return t.type==='expense';});
+
+  // Weekly comparison
+  renderWeeklyCompare();
+
+  // Profile
+  renderProfile();
+
+  // Pie
+  var cm={}; tx.forEach(function(t){cm[t.category]=(cm[t.category]||0)+t.amount;});
+  var pl=Object.keys(cm).map(function(id){return catLabel(id);});
+  var pd=Object.values(cm);
+  var pc=['#4a90d9','#e05555','#2d9f6c','#d4952a','#8b5cf6','#ec4899','#06b6d4','#f97316','#84cc16','#6366f1','#ef4444','#3b82f6'];
+  var pctx=document.getElementById('pie-chart').getContext('2d');
+  if(pieChart) pieChart.destroy();
+  if(pd.length>0){pieChart=new Chart(pctx,{type:'doughnut',data:{labels:pl,datasets:[{data:pd,backgroundColor:pc.slice(0,pd.length),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{padding:12,font:{size:11}}}}}});}
+
+  // Bar
+  var bl=[],bd=[];
+  for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var ds=d.toISOString().slice(0,10);var ds2=state.transactions.filter(function(t){return t.date===ds&&t.type==='expense';}).reduce(function(s,t){return s+t.amount;},0);bl.push((d.getMonth()+1)+'/'+d.getDate());bd.push(ds2);}
+  var bctx=document.getElementById('bar-chart').getContext('2d');
+  var surv=getDailySurvivalBudget()||50;
+  if(barChart) barChart.destroy();
+  barChart=new Chart(bctx,{type:'bar',data:{labels:bl,datasets:[{data:bd,backgroundColor:bd.map(function(v){return v>surv?'#e05555':'#2d9f6c';}),borderRadius:6,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:function(v){return'¥'+v;}}}}}});
+
+  // Advice
+  renderAdvice();
+}
+
+function renderProfile() {
+  var now=new Date(), tx=state.transactions.filter(function(t){return t.type==='expense';});
+  var thisMonth=tx.filter(function(t){return t.date.startsWith(mk(now.getFullYear(),now.getMonth()));});
+  var totalExp=thisMonth.reduce(function(s,t){return s+t.amount;},0);
+
+  // Category rank
+  var cm={}; thisMonth.forEach(function(t){cm[t.category]=(cm[t.category]||0)+t.amount;});
+  var ranked=Object.entries(cm).sort(function(a,b){return b[1]-a[1];}).slice(0,3);
+
+  // Tags
+  var tags=[];
+  var shopTotal=(cm['shopping']||0)+(cm['digital']||0)+(cm['entertainment']||0);
+  var foodTotal=(cm['food']||0)+(cm['drink']||0)+(cm['social']||0);
+  var totalAll=totalExp||1;
+  if(shopTotal/totalAll>0.4) tags.push('🛍️ 购物达人');
+  if((cm['digital']||0)/totalAll>0.2) tags.push('📱 数码爱好者');
+  if(foodTotal/totalAll>0.35) tags.push('🍜 美食家');
+  if((cm['entertainment']||0)/totalAll>0.15) tags.push('🎮 娱乐玩家');
+  if((cm['tokens']||0)>0) tags.push('🤖 AI玩家');
+
+  // All-time stats
+  var allExp=tx.reduce(function(s,t){return s+t.amount;},0);
+  var dates=tx.map(function(t){return t.date;}).sort();
+  var firstDate=dates[0]||today(), lastDate=dates[dates.length-1]||today();
+  var daysSpan=Math.max(1,Math.ceil((new Date(lastDate)-new Date(firstDate))/(1000*60*60*24)));
+  var avgDaily=Math.round(allExp/daysSpan);
+  var avgTxn=tx.length>0?Math.round(allExp/tx.length):0;
+
+  var pc=document.getElementById('profile-container');
+  pc.innerHTML='<div class="profile-card"><h3>🧑 消费画像</h3>'+
+    '<div class="profile-tags">'+tags.map(function(t){return '<span class="profile-tag">'+t+'</span>';}).join('')+'</div>'+
+    '<div class="profile-stats">'+
+    '<div class="profile-stat"><div class="ps-val">¥'+fm(allExp)+'</div><div class="ps-label">累计总支出</div></div>'+
+    '<div class="profile-stat"><div class="ps-val">'+tx.length+'笔</div><div class="ps-label">总交易数</div></div>'+
+    '<div class="profile-stat"><div class="ps-val">¥'+fm(avgTxn)+'</div><div class="ps-label">平均单笔</div></div>'+
+    '<div class="profile-stat"><div class="ps-val">¥'+fm(avgDaily)+'</div><div class="ps-label">日均消费</div></div>'+
+    '</div></div>';
+}
+
+
+function renderWeeklyCompare() {
+  var now = new Date();
+  var dayOfWeek = now.getDay(); // 0=Sun
+  var thisWeekStart = new Date(now); thisWeekStart.setDate(now.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
+  var lastWeekStart = new Date(thisWeekStart); lastWeekStart.setDate(thisWeekStart.getDate() - 7);
+
+  function weekExpense(start) {
+    var total = 0;
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(start); d.setDate(start.getDate() + i);
+      var ds = d.toISOString().slice(0, 10);
+      total += state.transactions.filter(function(t) { return t.date === ds && t.type === 'expense'; }).reduce(function(s, t) { return s + t.amount; }, 0);
+    }
+    return total;
+  }
+
+  var thisWeek = weekExpense(thisWeekStart);
+  var lastWeek = weekExpense(lastWeekStart);
+  var diff = thisWeek - lastWeek;
+  var diffPct = lastWeek > 0 ? Math.round(diff / lastWeek * 100) : 0;
+  var diffStr = diff >= 0 ? '+' + fm(diff) : '' + fm(diff);
+  var diffColor = diff > 0 ? 'var(--red)' : diff < 0 ? 'var(--green)' : 'var(--text2)';
+
+  var wc = document.getElementById('week-compare');
+  wc.innerHTML = '<div class="week-col"><div class="wc-label">本周</div><div class="wc-amount" style="color:var(--text)">¥' + fm(thisWeek) + '</div><div class="wc-sub">7天支出</div></div>' +
+    '<div class="week-compare-divider">→</div>' +
+    '<div class="week-col"><div class="wc-label">上周</div><div class="wc-amount" style="color:var(--text3)">¥' + fm(lastWeek) + '</div><div class="wc-sub">' + (lastWeek > 0 ? '<span style="color:' + diffColor + '">' + diffStr + ' (' + (diffPct >= 0 ? '+' : '') + diffPct + '%)</span>' : '无数据') + '</div></div>';
+}
+
+function renderAdvice() {
+  var al=document.getElementById('advice-list');
+  var now=new Date(), sum=monthSummary(now.getFullYear(),now.getMonth());
+  var surv=getDailySurvivalBudget()||50, spent=todayExpense(), fd=todayFoodExpense();
+  var borrow=totalBorrow();
+  var adv=[];
+
+  // Survival budget
+  adv.push({icon:'📅',cls:'',text:'从现在到下次发薪（8月'+state.settings.payday+'日）还有 <strong>'+daysUntilPayday()+'</strong> 天，建议每天花费不超过 <strong>¥'+surv+'</strong>。'});
+
+  // Debt
+  if(borrow>0) adv.push({icon:'⚠️',cls:'danger',text:'你还欠猪猪侠 <strong>¥'+fm(borrow)+'</strong>，优先还债。已预留 ¥3,000，剩下的 ¥'+fm(borrow-3000)+' 也要尽快还上。'});
+
+  // Food check
+  var foodB=state.settings.dailyFoodBudget||35;
+  if(fd>foodB) adv.push({icon:'🍜',cls:'warn',text:'今天餐饮花了 ¥'+fd+'，超过预算（¥'+foodB+'）。尽量自己带饭可以省很多。'});
+
+  // Impulse check
+  if(spent>surv&&surv>0) adv.push({icon:'💡',cls:'warn',text:'今天总支出 ¥'+spent+' 已经超过生存预算。想想哪些是可以不花的？'});
+
+  // Monthly health
+  if(sum.expense>sum.income&&sum.income>0) adv.push({icon:'💸',cls:'danger',text:'本月支出 > 收入，入不敷出。长期下去债务会越来越多。'});
+
+  // Savings tip
+  adv.push({icon:'💰',cls:'',text:'<strong>理财小技巧：50-30-20法则</strong><br>收入的50%用于必要开支（房租、吃饭），30%用于想要的东西，20%存起来。你现在的必要开支占比很高，所以"想要"的部分要严格控制。'});
+
+  // Digital spending
+  var digitalM=(sum.expense>0?((state.transactions.filter(function(t){return t.type==='expense'&&t.category==='digital'&&t.date.startsWith(mk(now.getFullYear(),now.getMonth()));}).reduce(function(s,t){return s+t.amount;},0))/sum.expense*100):0).toFixed(0);
+  if(digitalM>20) adv.push({icon:'📱',cls:'warn',text:'本月数码消费占总支出的 '+digitalM+'%，偏高。数码产品贬值快，买之前可以想想一周后是否还想要。'});
+
+  // Token
+  var tokenSpent=thisMonthTokens();
+  if(tokenSpent>0) adv.push({icon:'🤖',cls:'',text:'本月 Token 充值花了 ¥'+tokenSpent+'。建议设定一个 Token 月度预算，比如 ¥100/月，超出就等下个月。'});
+
+  // Cool-off tip
+  adv.push({icon:'🧊',cls:'',text:'<strong>冲动消费杀手锏：</strong>任何超过 ¥100 的东西，加入"24小时冷静清单"，第二天再决定买不买。80%的情况下你会发现自己并不真的需要它。'});
+
+  al.innerHTML=adv.map(function(a){return '<div class="advice-card '+a.cls+'"><span class="advice-icon">'+a.icon+'</span><span class="advice-text">'+a.text+'</span></div>';}).join('');
+}
+
+function thisMonthTokens() {
+  var now=new Date();
+  return state.transactions.filter(function(t){return t.type==='expense'&&t.category==='tokens'&&t.date.startsWith(mk(now.getFullYear(),now.getMonth()));}).reduce(function(s,t){return s+t.amount;},0);
+}
+
+// ==================== SETTINGS ====================
+function renderSettings() {
+  var s=state.settings;
+  document.getElementById('set-daily-wage').value=s.dailyWage;
+  document.getElementById('set-meal-subsidy').value=s.mealSubsidy;
+  document.getElementById('set-work-days').value=s.workDays;
+  document.getElementById('set-payday').value=s.payday;
+  document.getElementById('set-fixed').value=s.monthlyFixed;
+  document.getElementById('set-save-goal').value=s.saveGoal;
+  document.getElementById('set-daily-food').value=s.dailyFoodBudget;
+
+  var al=document.getElementById('account-list');
+  
+  var availTotal = state.accounts.filter(function(a){return !a.earmarked;}).reduce(function(s,a){return s+(a.balance||0);},0);
+  var allTotal = state.accounts.reduce(function(s,a){return s+(a.balance||0);},0);
+  document.getElementById('account-total-val').textContent = '¥'+fm(availTotal);
+  document.getElementById('account-total-all').textContent = '¥'+fm(allTotal);
+  al.innerHTML=state.accounts.map(function(a,i){return '<div class="account-row"><span class="account-name">'+a.name+'</span><span class="account-balance">¥'+fm(a.balance)+(a.earmarked?' <span style="font-size:10px;color:var(--text3);">预留还款</span>':'')+'</span><button class="btn-sm" style="margin-left:8px;" onclick="editAccount('+i+')">编辑</button><button class="btn-sm danger" onclick="deleteAccount('+i+')">删除</button></div>';}).join('');
+}
+
+// ==================== SHEET ====================
+function openSheet(cat,type) {
+  selectedCategory=cat; selectedType=type;
+  document.getElementById('sheet-title').textContent=cat.icon+' '+cat.label+(type==='income'?' +收入':'');
+  var pd=document.getElementById('sheet-presets');
+  pd.innerHTML=cat.presets.map(function(p){return '<span class="sheet-preset" onclick="quickAdd('+p+')">¥'+p+'</span>';}).join('');
+  document.getElementById('sheet-amount').value='';
+  document.getElementById('sheet-note').value='';
+  document.getElementById('overlay').classList.add('show');
+  setTimeout(function(){document.getElementById('sheet-amount').focus();},300);
+}
+function quickAdd(a){document.getElementById('sheet-amount').value=a;confirmTransaction();}
+function confirmTransaction() {
+  var a=parseFloat(document.getElementById('sheet-amount').value);
+  if(!a||a<=0) return;
+  var n=document.getElementById('sheet-note').value.trim();
+  var t={id:state.nextId++,type:selectedType,category:selectedCategory.id,amount:a,note:n,date:today()};
+  state.transactions.push(t); saveData();
+
+  if(state.accounts.length>0){
+    if(selectedType==='expense'){
+      for(var i=0;i<state.accounts.length;i++){if(!state.accounts[i].earmarked&&state.accounts[i].balance>=a){state.accounts[i].balance-=a;break;}}
+    }else{for(var j=0;j<state.accounts.length;j++){if(!state.accounts[j].earmarked){state.accounts[j].balance+=a;break;}}}
+    saveData();
+  }
+  closeSheetDirect(); renderAll();
+  if(currentPage==='analysis') renderAnalysis();
+
+  // Calm-down prompt for shopping categories
+  if(selectedType==='expense'&&SHOPPING_CATS.indexOf(selectedCategory.id)>=0&&a>=30){
+    calmDownToast(a);
+  } else {
+    var rec=getRecommendedDaily(), sp=todayExpense();
+    if(selectedType==='expense'&&sp>rec&&a>=20){
+      impulseToast(a);
+    } else {
+      showToast('✅ 已记录');
+    }
+  }
+}
+
+function calmDownToast(amount) {
+  var stuff=state.transactions.filter(function(t){
+    return t.type==='expense'&&SHOPPING_CATS.indexOf(t.category)>=0;
+  });
+  var thisMonth=stuff.filter(function(t){return t.date.startsWith(mk(new Date().getFullYear(),new Date().getMonth()));});
+  var count=thisMonth.length;
+  var total=thisMonth.reduce(function(s,t){return s+t.amount;},0);
+  var toast=document.getElementById('toast-container');
+  toast.innerHTML='<div class="impulse-toast" style="border-color:#fde68a;color:#92400e;" onclick="this.remove();showToast("已记录");">这个月已经买了 <strong>'+count+'件</strong>（共 ¥'+fm(total)+'）<br><span style="font-size:11px;">是让房间更温暖，还是一时冲动？点我关闭</span></div>';
+  setTimeout(function(){var c=document.getElementById('toast-container');if(c.firstChild&&c.firstChild.className.indexOf('impulse')>=0){c.firstChild.remove();showToast('已记录');}},6000);
+}
+
+function impulseToast(a){
+  var s=getRecommendedDaily(),sp=todayExpense(),over=sp-s;
+  document.getElementById('toast-container').innerHTML='<div class="impulse-toast" onclick="this.remove()">💡 这笔 ¥'+a+' 让你今天超预算 ¥'+over+'<br>先看看是不是真的需要？点我关闭</div>';
+  setTimeout(function(){var c=document.getElementById('toast-container');if(c.firstChild)c.firstChild.remove();},6000);
+}
+function showToast(m){
+  document.getElementById('toast-container').innerHTML='<div class="toast">'+m+'</div>';
+  setTimeout(function(){var c=document.getElementById('toast-container');if(c.firstChild)c.firstChild.remove();},2000);
+}
+function closeSheet(e){if(e&&e.target!==document.getElementById('overlay'))return;closeSheetDirect();}
+function closeSheetDirect(){document.getElementById('overlay').classList.remove('show');selectedCategory=null;}
+
+// ==================== ACTIONS ====================
+function del(id){
+  if(!confirm('确定删除？'))return;
+  state.transactions=state.transactions.filter(function(t){return t.id!==id;});
+  saveData(); renderAll(); if(currentPage==='analysis') renderAnalysis(); showToast('已删除');
+}
+function switchPage(p){
+  currentPage=p;
+  document.querySelectorAll('.page').forEach(function(pg){pg.classList.remove('active');});
+  document.getElementById('page-'+p).classList.add('active');
+  var pages=['home','txns','stuff','mingli','analysis','settings'];
+  document.querySelectorAll('.nav-item').forEach(function(b,i){b.classList.toggle('active',pages[i]===p);});
+  if(p==='home') renderHome();
+  if(p==='txns') renderTransactions();
+  if(p==='stuff') renderStuff();
+  if(p==='mingli') renderMingli();
+  if(p==='analysis') renderAnalysis();
+  if(p==='settings') renderSettings();
+}
+function changeMonth(d){txnMonth+=d;if(txnMonth<0){txnMonth=11;txnYear--;}if(txnMonth>11){txnMonth=0;txnYear++;}renderTransactions();}
+function setFilter(f){txnFilter=f;renderTransactions();}
+
+function saveSettings(){
+  var s=state.settings;
+  s.dailyWage=parseInt(document.getElementById('set-daily-wage').value)||200;
+  s.mealSubsidy=parseInt(document.getElementById('set-meal-subsidy').value)||15;
+  s.workDays=parseInt(document.getElementById('set-work-days').value)||22;
+  s.payday=parseInt(document.getElementById('set-payday').value)||15;
+  s.monthlyFixed=parseInt(document.getElementById('set-fixed').value)||3500;
+  s.saveGoal=parseInt(document.getElementById('set-save-goal').value)||500;
+  s.dailyFoodBudget=parseInt(document.getElementById('set-daily-food').value)||35;
+  saveData(); renderHome(); renderSettings();
+}
+function addAccount(){
+  var n=document.getElementById('new-account-name').value.trim();
+  var b=parseFloat(document.getElementById('new-account-balance').value)||0;
+  if(!n) return;
+  state.accounts.push({name:n,balance:b});
+  document.getElementById('new-account-name').value=''; document.getElementById('new-account-balance').value='';
+  saveData(); renderSettings(); renderHome(); showToast('✅ 已添加');
+}
+function editAccount(i){
+  var a=state.accounts[i],n=prompt('账户名',a.name); if(!n) return;
+  var b=parseFloat(prompt('余额',a.balance)); if(isNaN(b)) return;
+  state.accounts[i].name=n; state.accounts[i].balance=b; saveData(); renderSettings(); renderHome();
+}
+function deleteAccount(i){if(!confirm('确定删除「'+state.accounts[i].name+'」？'))return;state.accounts.splice(i,1);saveData();renderSettings();renderHome();}
+function exportData(){
+  var csv='日期,类型,分类,金额,备注\n';
+  state.transactions.slice().sort(function(a,b){return a.date.localeCompare(a.date)||a.id-b.id;}).forEach(function(t){var type=t.type==='income'?'收入':'支出',cat=catLabel(t.category).replace(/^[^\s]+\s/,'');csv+=t.date+','+type+','+cat+','+t.amount+','+(t.note||'')+'\n';});
+  var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='瑛子账单_'+today()+'.csv';a.click();URL.revokeObjectURL(url);showToast('✅ 已导出');
+}
+function clearAllData(){if(!confirm('确定清除所有数据？不可恢复！'))return;if(!confirm('再次确认？'))return;state=JSON.parse(JSON.stringify(DEFAULT_DATA));state.nextId=15;saveData();renderAll();if(currentPage==='analysis')renderAnalysis();showToast('已重置');}
+
+function init(){
+  renderHome();
+  updateGreeting();
+  // Show first-run prompt if no accounts
+  if(state.accounts.length===0&&state.transactions.length===0){
+    setTimeout(function(){showToast('👋 欢迎！先去⚙️设置添加账户和预算吧');},800);
+  }
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheetDirect();if(e.key==='Enter'&&document.getElementById('overlay').classList.contains('show'))confirmTransaction();});
+}
+init();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('data:text/javascript,' + encodeURIComponent(
+    'self.addEventListener("install",function(e){self.skipWaiting()});' +
+    'self.addEventListener("activate",function(e){e.waitUntil(clients.claim())});' +
+    'self.addEventListener("fetch",function(e){e.respondWith(fetch(e.request).catch(function(){return caches.match(e.request)}))});'
+  ));
+}
+
+</script>
+</body>
+</html>
