@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="瑛子理财">
+<meta name="apple-mobile-web-app-title" content="理财助手">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#faf8f5">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><rect width='180' height='180' rx='36' fill='%232d9f6c'/><text x='90' y='115' text-anchor='middle' font-size='90'>💰</text></svg>">
 
-<title>瑛子的理财助手</title>
+<title>理财助手</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>
 :root {
@@ -624,7 +624,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); -web
       </div>
       <div class="form-row">
         <label>五行格局（如：水火交战、金旺木弱）</label>
-        <input type="text" id="bazi-pattern" value="水火交战" placeholder="描述你的命盘格局">
+        <input type="text" id="bazi-pattern" value="" placeholder="描述你的命盘格局">
       </div>
       <div class="form-row">
         <label>财运特质（描述你和钱的关系）</label>
@@ -1055,7 +1055,7 @@ function renderMingli() {
     lines.push('📊 本月共消费 <strong>¥'+fm(totalExp)+'</strong>（'+totalTxn+'笔），平均单笔 ¥'+fm(avgAmt)+'。');
     if (digitalSpent > 0) lines.push('📱 数码支出 ¥'+fm(digitalSpent)+' —— 你的命盘确实显示对新鲜科技产品有天然吸引力。');
     if (shopSpent > 200) lines.push('🛒 购物支出 ¥'+fm(shopSpent)+' —— 火日财星引动时最容易冲动，下次购物前看看命理页的今日财运。');
-    if (foodSpent > 500) lines.push('🍜 餐饮支出 ¥'+fm(foodSpent)+' 偏高 —— 水火交战情绪化时确实容易靠吃来解压。试试用运动替代。');
+    if (foodSpent > 500) lines.push('🍜 餐饮支出 ¥'+fm(foodSpent)+' 偏高 —— 情绪化时确实容易靠吃来解压。试试用运动替代。');
     if (avgAmt > 100) lines.push('⚠️ 单笔金额偏高（¥'+fm(avgAmt)+'），典型的"大进大出"模式，和命盘完全吻合。试试把大额消费拆成小额分次。');
     lines.push('💡 <strong>命理建议：</strong>你的命盘适合"开源"而非"节流"。与其痛苦地省钱，不如同时想办法多赚——兼职、副业、技能变现，都是你的强项。');
     insightText = lines.join('<br>');
@@ -1141,7 +1141,7 @@ function renderHome() {
   if(borrow>0) {
     var dismissed = sessionStorage.getItem('debt_dismissed');
     if (!dismissed) {
-      db.innerHTML='<div class="debt-banner" id="debt-banner-el">💳 还欠猪猪侠 <strong>¥'+fm(borrow-3000)+'</strong>（共 ¥'+fm(borrow)+'，已预留 ¥3,000）<span style="cursor:pointer;margin-left:8px;opacity:0.5;font-size:16px;" onclick="var d=document.getElementById("debt-banner-el");d.style.display="none";sessionStorage.setItem("debt_dismissed","1");">×</span></div>';
+      db.innerHTML='<div class="debt-banner" id="debt-banner-el">💳 还款提醒 <strong>¥'+fm(borrow-3000)+'</strong>（共 ¥'+fm(borrow)+'，已预留 ¥3,000）<span style="cursor:pointer;margin-left:8px;opacity:0.5;font-size:16px;" onclick="var d=document.getElementById("debt-banner-el");d.style.display="none";sessionStorage.setItem("debt_dismissed","1");">×</span></div>';
     }
   }
   else db.innerHTML='';
@@ -1374,7 +1374,7 @@ function renderAdvice() {
   adv.push({icon:'📅',cls:'',text:'从现在到下次发薪（8月'+state.settings.payday+'日）还有 <strong>'+daysUntilPayday()+'</strong> 天，建议每天花费不超过 <strong>¥'+surv+'</strong>。'});
 
   // Debt
-  if(borrow>0) adv.push({icon:'⚠️',cls:'danger',text:'你还欠猪猪侠 <strong>¥'+fm(borrow)+'</strong>，优先还债。已预留 ¥3,000，剩下的 ¥'+fm(borrow-3000)+' 也要尽快还上。'});
+  if(borrow>0) adv.push({icon:'⚠️',cls:'danger',text:'你还款提醒 <strong>¥'+fm(borrow)+'</strong>，优先还债。已预留 ¥3,000，剩下的 ¥'+fm(borrow-3000)+' 也要尽快还上。'});
 
   // Food check
   var foodB=state.settings.dailyFoodBudget||35;
@@ -1543,7 +1543,7 @@ function deleteAccount(i){if(!confirm('确定删除「'+state.accounts[i].name+'
 function exportData(){
   var csv='日期,类型,分类,金额,备注\n';
   state.transactions.slice().sort(function(a,b){return a.date.localeCompare(a.date)||a.id-b.id;}).forEach(function(t){var type=t.type==='income'?'收入':'支出',cat=catLabel(t.category).replace(/^[^\s]+\s/,'');csv+=t.date+','+type+','+cat+','+t.amount+','+(t.note||'')+'\n';});
-  var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='瑛子账单_'+today()+'.csv';a.click();URL.revokeObjectURL(url);showToast('✅ 已导出');
+  var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='账单_'+today()+'.csv';a.click();URL.revokeObjectURL(url);showToast('✅ 已导出');
 }
 function clearAllData(){if(!confirm('确定清除所有数据？不可恢复！'))return;if(!confirm('再次确认？'))return;state=JSON.parse(JSON.stringify(DEFAULT_DATA));state.nextId=15;saveData();renderAll();if(currentPage==='analysis')renderAnalysis();showToast('已重置');}
 
