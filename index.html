@@ -557,21 +557,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); -web
   font-size: 11px; cursor: pointer; background: #fafafa; font-family: var(--font);
   -webkit-tap-highlight-color: transparent;
 }
-.voice-listening {
-  position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
-  background: #fff; border-radius: 20px; padding: 30px; text-align: center;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.3); z-index: 400; display: none;
-}
-.voice-listening.active { display: block; }
-.voice-pulse {
-  width: 60px; height: 60px; border-radius: 50%; background: var(--purple);
-  margin: 0 auto 16px; animation: pulse 1.2s infinite;
-}
-@keyframes pulse {
-  0% { transform: scale(0.8); opacity: 1; }
-  50% { transform: scale(1.1); opacity: 0.6; }
-  100% { transform: scale(0.8); opacity: 1; }
-}
+
 
 
 /* Onboarding */
@@ -748,6 +734,9 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); -web
     </div>
 
     <!-- List on top -->
+    <div id="wish-total-bar" style="background:var(--card);border-radius:10px;padding:10px 14px;margin-bottom:12px;box-shadow:var(--shadow);display:none;font-size:13px;justify-content:space-between;align-items:center;">
+      <span>🎯 心愿总需</span><span style="font-weight:700;color:var(--purple);" id="wish-total-needed">¥0</span>
+    </div>
     <div class="wish-list" id="wish-list"></div>
     <div id="wish-completed-section" style="margin-top:16px;"></div>
 
@@ -758,16 +747,12 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); -web
         <input type="text" id="wish-name-input" placeholder="想做什么？">
         <input type="number" id="wish-amount-input" placeholder="预算 ¥" style="max-width:100px;">
         <input type="date" id="wish-date-input" style="max-width:130px;">
-        <button class="btn-voice" onclick="startVoice()" title="语音输入">🎤</button>
+        
         <button class="btn-add" onclick="addWish()">添加</button>
       </div>
     </div>
   </div>
-  <div class="voice-listening" id="voice-overlay" onclick="stopVoice()">
-    <div class="voice-pulse"></div>
-    <div style="font-size:14px;font-weight:600;color:var(--purple);">正在听...</div>
-    <div style="font-size:12px;color:var(--text3);margin-top:4px;">点击停止</div>
-  </div>
+
 
   <!-- ANALYSIS -->
   <div class="page analysis-page" id="page-analysis">
@@ -1704,8 +1689,6 @@ var WISH_SUGGESTIONS = {
   '礼物':200,'生日':300,'过节':500,
 };
 
-var voiceRecognition = null;
-
 function suggestAmount(name) {
   for(var k in WISH_SUGGESTIONS){
     if(name.indexOf(k)>=0) return WISH_SUGGESTIONS[k];
@@ -1716,6 +1699,17 @@ function suggestAmount(name) {
 function renderWishes() {
   if(!state.wishes) state.wishes = [];
   var wishes = state.wishes;
+  var totalNeeded = getTotalWishNeeded();
+  var totalBar = document.getElementById('wish-total-bar');
+  var totalVal = document.getElementById('wish-total-needed');
+  var activeW = wishes.filter(function(w){return !w.completed;});
+  if(activeW.length>0){
+    totalBar.style.display = 'flex';
+    totalVal.textContent = '¥'+fm(totalNeeded)+'（'+activeW.length+'个心愿）';
+  } else {
+    totalBar.style.display = 'none';
+  }
+
   if(wishes.length===0){
     list.innerHTML='<div class="empty"><div class="empty-icon">✨</div><p>还没有心愿<br><span style="font-size:11px;color:var(--text3);">输入想做的事，设个金额和日期<br>也可以用 🎤 语音直接说</span></p></div>';
     doneSection.innerHTML='';
@@ -1741,7 +1735,7 @@ function renderWishes() {
       '</div>'+
       '<div class="wish-progress"><div class="wish-progress-fill" style="width:'+pct+'%"></div></div>'+
       '<div class="wish-actions">'+
-        '<button onclick="saveToWish('+w.id+')">💾 存一笔</button>'+
+        '<button onclick="saveToWish('+w.id+')">💾 存</button>'+'<button onclick="editWish('+w.id+')">✏️</button>'+
         '<button onclick="deleteWish('+w.id+')" style="color:var(--red);">✕ 删除</button>'+
       '</div></div>';
   }).join('');
@@ -1793,6 +1787,26 @@ function toggleWish(id) {
   if(w){ w.completed = !w.completed; saveData(); renderWishes(); renderHome(); }
 }
 
+
+function editWish(id) {
+  var w = state.wishes.find(function(x){return x.id===id;});
+  if(!w) return;
+  var name = prompt('心愿名称', w.name);
+  if(!name) return;
+  var amount = parseInt(prompt('目标金额（¥）', w.amount||0));
+  if(isNaN(amount)) return;
+  var date = prompt('目标日期（如 2026-08-01）', w.date||'');
+  w.name = name; w.amount = amount; w.date = date;
+  saveData(); renderWishes(); renderHome(); showToast('✅ 已修改');
+}
+
+function getTotalWishNeeded() {
+  if(!state.wishes) return 0;
+  return state.wishes.filter(function(w){return !w.completed;}).reduce(function(s,w){
+    return s + Math.max(0, (w.amount||0) - (w.saved||0));
+  }, 0);
+}
+
 function deleteWish(id) {
   if(!confirm('删除这个心愿？')) return;
   state.wishes = state.wishes.filter(function(x){return x.id!==id;});
@@ -1816,72 +1830,7 @@ function saveToWish(id) {
   showToast('余额不足');
 }
 
-// Voice input
 
-function quickWishTemplate(name, amount, date) {
-  document.getElementById('wish-name-input').value = name;
-  document.getElementById('wish-amount-input').value = amount;
-  // Auto-set date to 30 days from now
-  var d = new Date(); d.setDate(d.getDate()+30);
-  document.getElementById('wish-date-input').value = d.toISOString().slice(0,10);
-  showToast('✅ 模板已填入（默认30天后），修改后点添加');
-}
-
-function startVoice() {
-  var overlay = document.getElementById('voice-overlay');
-  if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){
-    showToast('浏览器不支持语音输入'); return;
-  }
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  voiceRecognition = new SR();
-  voiceRecognition.lang = 'zh-CN';
-  voiceRecognition.interimResults = false;
-  voiceRecognition.onresult = function(e){
-    var text = e.results[0][0].transcript;
-    parseVoiceWish(text);
-    overlay.classList.remove('active');
-  };
-  voiceRecognition.onerror = function(){ overlay.classList.remove('active'); showToast('语音识别失败'); };
-  voiceRecognition.start();
-  overlay.classList.add('active');
-}
-
-function stopVoice() {
-  var overlay = document.getElementById('voice-overlay');
-  overlay.classList.remove('active');
-  if(voiceRecognition) voiceRecognition.stop();
-}
-
-function parseVoiceWish(text) {
-  // Extract amount
-  var amount = 500;
-  var amtMatch = text.match(/(\d+)\s*[块元]/);
-  if(amtMatch) amount = parseInt(amtMatch[1]);
-
-  // Extract date
-  var date = '';
-  var monthMatch = text.match(/(\d+)\s*月\s*(\d+)?\s*[日号]/);
-  if(monthMatch){
-    var y = new Date().getFullYear();
-    var m = parseInt(monthMatch[1]);
-    var d = parseInt(monthMatch[2]||'1');
-    date = y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-  } else if(text.indexOf('下个月')>=0){
-    var nd = new Date(); nd.setMonth(nd.getMonth()+1);
-    date = nd.toISOString().slice(0,10);
-  } else if(text.indexOf('下周')>=0){
-    var nd2 = new Date(); nd2.setDate(nd2.getDate()+7);
-    date = nd2.toISOString().slice(0,10);
-  }
-
-  // Extract name - remove amount and date parts
-  var name = text.replace(/\d+\s*[块元]/g,'').replace(/\d+\s*月\s*\d*\s*[日号]/g,'').replace(/下个月|下周|[我想]?[要去]?准备?打[算]?/g,'').trim();
-  if(!name||name.length<2) name = text;
-
-  document.getElementById('wish-name-input').value = name;
-  document.getElementById('wish-amount-input').value = amount;
-  if(date) document.getElementById('wish-date-input').value = date;
-  showToast('✅ 语音识别完成，请确认后点添加');
 }
 
 // ==================== Travel Plan ====================
