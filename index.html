@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="理财助手">
+<meta name="apple-mobile-web-app-title" content="记账助手">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#faf8f5">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><rect width='180' height='180' rx='36' fill='%232d9f6c'/><text x='90' y='115' text-anchor='middle' font-size='90'>💰</text></svg>">
 
-<title>理财助手</title>
+<title>记账助手</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>
 :root {
@@ -479,6 +479,100 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); -web
   box-shadow: var(--shadow);
 }
 
+
+.travel-toggle {
+  display: flex; align-items: center; gap: 12px; padding: 10px 0;
+}
+.travel-switch {
+  width: 50px; height: 28px; background: #ddd; border-radius: 14px;
+  cursor: pointer; position: relative; transition: background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.travel-switch.on { background: var(--green); }
+.travel-switch::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; background: #fff; border-radius: 50%;
+  transition: transform 0.2s;
+}
+.travel-switch.on::after { transform: translateX(22px); }
+.travel-plan-detail { display: none; }
+.travel-plan-detail.open { display: block; }
+.travel-plan-detail .form-row { margin-bottom: 10px; }
+.travel-plan-detail .form-row label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.travel-plan-detail .form-row input {
+  width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+  font-size: 14px; font-family: var(--font); outline: none;
+}
+.travel-plan-detail .form-row input:focus { border-color: var(--green); }
+.travel-plan-stats {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0;
+}
+.travel-stat {
+  background: #f9fafb; border-radius: 8px; padding: 10px; text-align: center;
+}
+.travel-stat .ts-val { font-size: 18px; font-weight: 700; }
+.travel-stat .ts-label { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.travel-indicator {
+  background: #eef5fc; border: 1px solid #b8d8f0; border-radius: var(--radius-sm);
+  padding: 8px 14px; margin-bottom: 12px; font-size: 12px; color: var(--blue);
+  display: flex; align-items: center; gap: 8px;
+}
+
+
+/* Wishes */
+.wish-add-row { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.wish-add-row input {
+  flex: 1; min-width: 120px; padding: 10px 12px; border: 1px solid var(--border);
+  border-radius: 8px; font-size: 14px; font-family: var(--font); outline: none;
+}
+.wish-add-row input:focus { border-color: var(--purple); }
+.wish-add-row button {
+  padding: 10px 16px; border-radius: 8px; border: none; font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: var(--font); -webkit-tap-highlight-color: transparent;
+}
+.wish-add-row .btn-add { background: var(--purple); color: #fff; }
+.wish-add-row .btn-voice { background: #f0e6ff; color: var(--purple); border: 1px solid #d4bff0; }
+.wish-list { display: flex; flex-direction: column; gap: 8px; }
+.wish-card {
+  background: var(--card); border-radius: var(--radius); padding: 14px 16px;
+  box-shadow: var(--shadow); position: relative; border-left: 3px solid var(--purple);
+}
+.wish-card.completed { border-left-color: var(--green); opacity: 0.6; }
+.wish-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.wish-check {
+  width: 24px; height: 24px; border: 2px solid #ccc; border-radius: 50%;
+  cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all 0.2s;
+}
+.wish-check.done { background: var(--green); border-color: var(--green); color: #fff; }
+.wish-name { font-size: 15px; font-weight: 600; flex: 1; }
+.wish-name.done-text { text-decoration: line-through; color: var(--text3); }
+.wish-amount { font-size: 14px; font-weight: 700; color: var(--purple); }
+.wish-meta { font-size: 11px; color: var(--text3); margin-bottom: 8px; }
+.wish-progress { height: 4px; background: #eee; border-radius: 2px; margin-bottom: 8px; overflow: hidden; }
+.wish-progress-fill { height: 100%; background: var(--purple); border-radius: 2px; transition: width 0.3s; }
+.wish-actions { display: flex; gap: 6px; }
+.wish-actions button {
+  padding: 5px 12px; border-radius: 14px; border: 1px solid var(--border);
+  font-size: 11px; cursor: pointer; background: #fafafa; font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+.voice-listening {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  background: #fff; border-radius: 20px; padding: 30px; text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3); z-index: 400; display: none;
+}
+.voice-listening.active { display: block; }
+.voice-pulse {
+  width: 60px; height: 60px; border-radius: 50%; background: var(--purple);
+  margin: 0 auto 16px; animation: pulse 1.2s infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(0.8); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.6; }
+  100% { transform: scale(0.8); opacity: 1; }
+}
+
 </style>
 </head>
 <body>
@@ -487,14 +581,14 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); -web
   <!-- HOME -->
   <div class="page active" id="page-home">
     <div class="header">
-      <div><div class="greeting" id="greeting">👋 下午好，<span id="user-name-display">用户</span></div><div class="date" id="header-date"></div></div>
+      <div><div class="greeting" id="greeting">👋 下午好，<span>用户</span></div><div class="date" id="header-date"></div></div>
       <div style="font-size:12px;color:var(--text2);text-align:right;" id="total-net"></div>
     </div>
     <div id="debt-banner-container"></div>
 
     <div class="budget-hero">
       <div class="budget-hero-top">
-        <div class="countdown-badge">📅 距<span id="payday-num">15</span>日发薪还剩 <strong id="days-until-payday">27</strong> 天</div>
+        <div class="countdown-badge">📅 距8月<span id="payday-num">15</span>日发薪还剩 <strong id="days-until-payday">27</strong> 天</div>
         <div class="balance-badge">可用 <strong>¥<span id="available-balance">1,824</span></strong></div>
       </div>
       <div class="budget-hero-main">
@@ -578,6 +672,34 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); -web
 
     <div class="purchase-total"><span class="pt-label">本月合计</span><span class="pt-value" id="stuff-total">¥0</span></div>
     <div class="purchases-grid" id="purchases-grid"></div>
+  </div>
+
+
+  <!-- WISHES -->
+  <div class="page" id="page-wishes">
+    <h2 style="font-size:18px;margin-bottom:2px;">✨ 心愿清单</h2>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:14px;">想做的事，一件一件实现</p>
+
+    <div class="wish-add-row">
+      <input type="text" id="wish-name-input" placeholder="想做什么？（如：烫头发、去迪士尼）">
+      <input type="number" id="wish-amount-input" placeholder="预算 ¥" style="max-width:100px;">
+      <input type="date" id="wish-date-input" style="max-width:130px;">
+      <button class="btn-voice" onclick="startVoice()" title="语音输入">🎤</button>
+      <button class="btn-add" onclick="addWish()">＋ 添加</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;">
+      <button class="btn-sm" onclick="quickWishTemplate('✈️ 旅行计划',3000,'')" style="font-size:11px;">✈️ 旅行计划</button>
+      <button class="btn-sm" onclick="quickWishTemplate('💇 烫头发',300,'')" style="font-size:11px;">💇 烫头发</button>
+      <button class="btn-sm" onclick="quickWishTemplate('🎢 迪士尼',800,'')" style="font-size:11px;">🎢 迪士尼</button>
+    </div>
+
+    <div class="wish-list" id="wish-list"></div>
+    <div id="wish-completed-section" style="margin-top:16px;"></div>
+  </div>
+  <div class="voice-listening" id="voice-overlay" onclick="stopVoice()">
+    <div class="voice-pulse"></div>
+    <div style="font-size:14px;font-weight:600;color:var(--purple);">正在听...</div>
+    <div style="font-size:12px;color:var(--text3);margin-top:4px;">点击停止</div>
   </div>
 
   <!-- ANALYSIS -->
@@ -671,6 +793,11 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); -web
       <div class="account-total" style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;color:var(--text3);"><span>含预留还款</span><span id="account-total-all">¥0</span></div>
       <div class="add-account"><input type="text" id="new-account-name" placeholder="账户名"><input type="number" id="new-account-balance" placeholder="余额" style="width:100px;"><button class="btn-sm primary" onclick="addAccount()">添加</button></div>
     </div>
+    <div class="setting-card">
+      <h3>✈️ 旅行计划</h3>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7;">旅行计划已合并到 <strong>✨ 心愿清单</strong>。<br>去心愿页添加一个旅行目标即可——设定日期和金额，系统自动算每天需存多少，预算也会联动。</p>
+      <button class="btn-sm primary" onclick="switchPage('wishes')" style="margin-top:8px;">前往心愿清单 →</button>
+    </div>
     <div class="setting-card"><h3>数据管理</h3>
       <div class="setting-row"><label>导出 CSV</label><button class="btn-sm" onclick="exportData()">导出</button></div>
       <div class="setting-row"><label>重置数据</label><button class="btn-sm danger" onclick="clearAllData()">重置</button></div>
@@ -682,6 +809,7 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); -web
   <button class="nav-item active" onclick="switchPage('home')"><span class="nav-icon">🏠</span>首页</button>
   <button class="nav-item" onclick="switchPage('txns')"><span class="nav-icon">📋</span>账单</button>
   <button class="nav-item" onclick="switchPage('stuff')"><span class="nav-icon">🛍️</span>我的东西</button>
+  <button class="nav-item" onclick="switchPage('wishes')"><span class="nav-icon">✨</span>心愿</button>
   <button class="nav-item" onclick="switchPage('analysis')"><span class="nav-icon">📊</span>分析</button>
   <button class="nav-item" onclick="switchPage('mingli')"><span class="nav-icon">🔮</span>命理</button>
   <button class="nav-item" onclick="switchPage('settings')"><span class="nav-icon">⚙️</span>设置</button>
@@ -732,6 +860,8 @@ var DEFAULT_DATA = {
   accounts: [],
   transactions: [],
   settings: { dailyWage: 0, mealSubsidy: 0, workDays: 22, payday: 1, monthlyFixed: 0, saveGoal: 0, dailyFoodBudget: 50 },
+  wishes: [],
+  travelPlan: { enabled: false, targetDate: '', targetAmount: 0, saved: 0 },
   nextId: 1,
 };
 
@@ -742,6 +872,7 @@ var selectedType = 'expense';
 var txnMonth = new Date().getMonth();
 var txnYear = new Date().getFullYear();
 var txnFilter = 'all';
+var stuffFilter = 'all';
 var pieChart = null, barChart = null;
 
 function loadData() {
@@ -779,7 +910,18 @@ function daysUntilPayday() {
   return Math.ceil((target-now)/(1000*60*60*24));
 }
 function getAvailableBalance() {
-  return state.accounts.filter(function(a){return !a.earmarked;}).reduce(function(s,a){return s+(a.balance||0);},0);
+  var bal = state.accounts.filter(function(a){return !a.earmarked;}).reduce(function(s,a){return s+(a.balance||0);},0);
+  // Subtract active travel plan
+  if(state.travelPlan&&state.travelPlan.enabled){
+    bal -= (state.travelPlan.targetAmount - (state.travelPlan.saved||0));
+  }
+  // Subtract unfunded wishes
+  if(state.wishes){
+    state.wishes.forEach(function(w){
+      if(!w.completed) bal -= ((w.amount||0) - (w.saved||0));
+    });
+  }
+  return Math.max(0, bal);
 }
 function getDailySurvivalBudget() {
   var bal=getAvailableBalance(), days=daysUntilPayday();
@@ -1075,7 +1217,7 @@ function updateGreeting() {
   var now = new Date();
   var h = now.getHours();
   var greet = h < 6 ? '🌙 夜深了' : h < 9 ? '☀️ 早上好' : h < 12 ? '🌤️ 上午好' : h < 14 ? '🌞 中午好' : h < 18 ? '🌤️ 下午好' : h < 21 ? '🌅 晚上好' : '🌙 夜深了';
-  document.getElementById('greeting').innerHTML = greet + '，<span id="user-name-display">用户</span>';
+  document.getElementById('greeting').innerHTML = greet + '，<span>用户</span>';
 }
 
 function renderGoalCard() {
@@ -1127,7 +1269,7 @@ function renderAll() { renderHome(); renderTransactions(); renderStuff(); render
 
 function renderHome() {
   var now=new Date(), h=now.getHours(), greet=h<12?'早上好':h<18?'下午好':'晚上好';
-  document.getElementById('greeting').innerHTML='👋 '+greet+'，<span id="user-name-display">用户</span>';
+  document.getElementById('greeting').innerHTML='👋 '+greet+'，<span>用户</span>';
   var days=['日','一','二','三','四','五','六'];
   document.getElementById('header-date').textContent=now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 周'+days[now.getDay()];
 
@@ -1248,12 +1390,21 @@ function renderStuff() {
     return t.type==='expense' && SHOPPING_CATS.indexOf(t.category)>=0;
   }).sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id;});
 
+  // Filter
+  if(stuffFilter!=='all') stuff=stuff.filter(function(t){return t.category===stuffFilter;});
+
   var thisMonth=stuff.filter(function(t){return t.date.startsWith(mk(now.getFullYear(),now.getMonth()));});
   var total=thisMonth.reduce(function(s,t){return s+t.amount;},0);
   document.getElementById('stuff-total').textContent='¥'+fm(total);
 
+  // Update filter chips
+  var chips=document.querySelectorAll('#stuff-filters .filter-chip');
+  chips.forEach(function(c){c.classList.remove('active');});
+  var targetChip=document.querySelector('#stuff-filters .filter-chip[onclick*="'+stuffFilter+'"]');
+  if(targetChip) targetChip.classList.add('active');
+
   var grid=document.getElementById('purchases-grid');
-  if(stuff.length===0){grid.innerHTML='<div class="purchase-empty"><div class="empty-icon">🛒</div><p>还没有购物记录<br><span style="font-size:11px;color:var(--text3);">在首页快速记账，买东西时记得加备注哦</span></p></div>';return;}
+  if(stuff.length===0){grid.innerHTML='<div class="empty"><div class="empty-icon">🛒</div><p>还没有购物记录<br><span style="font-size:11px;color:var(--text3);">在首页快速记账，买东西记得加备注</span></p></div>';return;}
 
   grid.innerHTML=stuff.map(function(t){
     var label=catLabel(t.category).replace(/^[^ ]+ /,'');
@@ -1409,7 +1560,283 @@ function thisMonthTokens() {
 }
 
 // ==================== SETTINGS ====================
+
+
+// ==================== Wishes ====================
+var WISH_SUGGESTIONS = {
+  '烫头':300,'烫发':300,'染发':500,'剪发':150,
+  '迪士尼':800,'欢乐谷':300,'游乐园':400,
+  '旅游':3000,'旅行':3000,'出游':2000,
+  '相机':3000,'手机':5000,'耳机':500,'键盘':400,'平板':3000,
+  '衣服':400,'鞋':400,'包':500,'化妆品':300,'香水':300,
+  '演唱':600,'音乐节':500,'电影':100,
+  '健身':800,'瑜伽':500,'游泳':300,
+  '课程':1000,'学习':500,'培训':2000,
+  '礼物':200,'生日':300,'过节':500,
+};
+
+var voiceRecognition = null;
+
+function suggestAmount(name) {
+  for(var k in WISH_SUGGESTIONS){
+    if(name.indexOf(k)>=0) return WISH_SUGGESTIONS[k];
+  }
+  return 500;
+}
+
+function renderWishes() {
+  if(!state.wishes) state.wishes = [];
+  var wishes = state.wishes;
+  if(wishes.length===0){
+    list.innerHTML='<div class="empty"><div class="empty-icon">✨</div><p>还没有心愿<br><span style="font-size:11px;color:var(--text3);">输入想做的事，设个金额和日期<br>也可以用 🎤 语音直接说</span></p></div>';
+    doneSection.innerHTML='';
+    return;
+  }
+  var active = wishes.filter(function(w){return !w.completed;});
+  var done = wishes.filter(function(w){return w.completed;});
+
+  var now = new Date();
+  list.innerHTML = active.map(function(w){
+    var days = w.date ? Math.max(1, Math.ceil((new Date(w.date)-now)/(1000*60*60*24))) : 30;
+    var remain = (w.amount||0) - (w.saved||0);
+    var daily = Math.max(0, Math.ceil(remain / days));
+    var pct = w.amount>0 ? Math.min(100, Math.round((w.saved||0)/w.amount*100)) : 0;
+    return '<div class="wish-card">'+
+      '<div class="wish-card-header">'+
+        '<div class="wish-check" onclick="toggleWish('+w.id+')">☐</div>'+
+        '<div class="wish-name">'+w.name+'</div>'+
+        '<div class="wish-amount">¥'+fm(w.amount||0)+'</div>'+
+      '</div>'+
+      '<div class="wish-meta">目标 '+(w.date?w.date.slice(5):'未设')+' · 剩'+days+'天 · 每天存<strong>¥'+daily+'</strong></div>'+
+      '<div class="wish-progress"><div class="wish-progress-fill" style="width:'+pct+'%"></div></div>'+
+      '<div class="wish-actions">'+
+        '<button onclick="saveToWish('+w.id+')">💾 存一笔</button>'+
+        '<button onclick="deleteWish('+w.id+')" style="color:var(--red);">✕ 删除</button>'+
+      '</div></div>';
+  }).join('');
+
+  var doneSection = document.getElementById('wish-completed-section');
+  if(done.length>0){
+    doneSection.innerHTML = '<div style="font-size:12px;color:var(--text3);margin-bottom:8px;">── 已完成 ──</div>'+
+      done.map(function(w){
+        return '<div class="wish-card completed">'+
+          '<div class="wish-card-header">'+
+            '<div class="wish-check done" onclick="toggleWish('+w.id+')">✓</div>'+
+            '<div class="wish-name done-text">'+w.name+'</div>'+
+            '<div class="wish-amount" style="color:var(--text3);">¥'+fm(w.amount||0)+'</div>'+
+          '</div>'+
+          '<div class="wish-meta">'+w.date.slice(5)+' 完成</div>'+
+          '</div>';
+      }).join('');
+  } else {
+    doneSection.innerHTML = '';
+  }
+}
+
+function addWish() {
+  var name = document.getElementById('wish-name-input').value.trim();
+  if(!name) return;
+  var amount = parseInt(document.getElementById('wish-amount-input').value) || suggestAmount(name);
+  var date = document.getElementById('wish-date-input').value || '';
+  if(!state.wishes) state.wishes = [];
+  state.wishes.push({
+    id: Date.now(),
+    name: name,
+    amount: amount,
+    date: date,
+    saved: 0,
+    completed: false,
+    createdAt: today()
+  });
+  saveData();
+  document.getElementById('wish-name-input').value = '';
+  document.getElementById('wish-amount-input').value = '';
+  document.getElementById('wish-date-input').value = '';
+  renderWishes();
+  renderHome();
+  showToast('✅ 心愿已添加');
+}
+
+function toggleWish(id) {
+  var w = state.wishes.find(function(x){return x.id===id;});
+  if(w){ w.completed = !w.completed; saveData(); renderWishes(); renderHome(); }
+}
+
+function deleteWish(id) {
+  if(!confirm('删除这个心愿？')) return;
+  state.wishes = state.wishes.filter(function(x){return x.id!==id;});
+  saveData(); renderWishes(); renderHome(); showToast('已删除');
+}
+
+function saveToWish(id) {
+  var w = state.wishes.find(function(x){return x.id===id;});
+  if(!w) return;
+  var amount = parseInt(prompt('存入金额（¥）：', '50'));
+  if(!amount||amount<=0) return;
+  for(var i=0;i<state.accounts.length;i++){
+    if(!state.accounts[i].earmarked&&state.accounts[i].balance>=amount){
+      state.accounts[i].balance -= amount;
+      w.saved = (w.saved||0) + amount;
+      saveData(); renderWishes(); renderHome();
+      showToast('✅ 已存 ¥'+amount+' → '+w.name);
+      return;
+    }
+  }
+  showToast('余额不足');
+}
+
+// Voice input
+
+function quickWishTemplate(name, amount, date) {
+  document.getElementById('wish-name-input').value = name;
+  document.getElementById('wish-amount-input').value = amount;
+  if(date) document.getElementById('wish-date-input').value = date;
+  showToast('✅ 模板已填入，修改后点添加');
+}
+
+function startVoice() {
+  var overlay = document.getElementById('voice-overlay');
+  if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){
+    showToast('浏览器不支持语音输入'); return;
+  }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  voiceRecognition = new SR();
+  voiceRecognition.lang = 'zh-CN';
+  voiceRecognition.interimResults = false;
+  voiceRecognition.onresult = function(e){
+    var text = e.results[0][0].transcript;
+    parseVoiceWish(text);
+    overlay.classList.remove('active');
+  };
+  voiceRecognition.onerror = function(){ overlay.classList.remove('active'); showToast('语音识别失败'); };
+  voiceRecognition.start();
+  overlay.classList.add('active');
+}
+
+function stopVoice() {
+  var overlay = document.getElementById('voice-overlay');
+  overlay.classList.remove('active');
+  if(voiceRecognition) voiceRecognition.stop();
+}
+
+function parseVoiceWish(text) {
+  // Extract amount
+  var amount = 500;
+  var amtMatch = text.match(/(\d+)\s*[块元]/);
+  if(amtMatch) amount = parseInt(amtMatch[1]);
+
+  // Extract date
+  var date = '';
+  var monthMatch = text.match(/(\d+)\s*月\s*(\d+)?\s*[日号]/);
+  if(monthMatch){
+    var y = new Date().getFullYear();
+    var m = parseInt(monthMatch[1]);
+    var d = parseInt(monthMatch[2]||'1');
+    date = y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  } else if(text.indexOf('下个月')>=0){
+    var nd = new Date(); nd.setMonth(nd.getMonth()+1);
+    date = nd.toISOString().slice(0,10);
+  } else if(text.indexOf('下周')>=0){
+    var nd2 = new Date(); nd2.setDate(nd2.getDate()+7);
+    date = nd2.toISOString().slice(0,10);
+  }
+
+  // Extract name - remove amount and date parts
+  var name = text.replace(/\d+\s*[块元]/g,'').replace(/\d+\s*月\s*\d*\s*[日号]/g,'').replace(/下个月|下周|[我想]?[要去]?准备?打[算]?/g,'').trim();
+  if(!name||name.length<2) name = text;
+
+  document.getElementById('wish-name-input').value = name;
+  document.getElementById('wish-amount-input').value = amount;
+  if(date) document.getElementById('wish-date-input').value = date;
+  showToast('✅ 语音识别完成，请确认后点添加');
+}
+
+// ==================== Travel Plan ====================
+function renderTravelPlan() {
+  var tp = state.travelPlan || { enabled: false, targetDate: '', targetAmount: 0, saved: 0 };
+  var sw = document.getElementById('travel-switch');
+  var det = document.getElementById('travel-detail');
+  if(tp.enabled) {
+    sw.classList.add('on');
+    det.classList.add('open');
+    document.getElementById('travel-date').value = tp.targetDate;
+    document.getElementById('travel-amount').value = tp.targetAmount;
+  } else {
+    sw.classList.remove('on');
+    det.classList.remove('open');
+  }
+  updateTravelStats();
+}
+
+function toggleTravel() {
+  if(!state.travelPlan) state.travelPlan = { enabled: false, targetDate: '', targetAmount: 0, saved: 0 };
+  state.travelPlan.enabled = !state.travelPlan.enabled;
+  saveData();
+  renderTravelPlan();
+  renderHome();
+}
+
+function saveTravelPlan() {
+  if(!state.travelPlan) state.travelPlan = { enabled: false, targetDate: '', targetAmount: 0, saved: 0 };
+  state.travelPlan.targetDate = document.getElementById('travel-date').value;
+  state.travelPlan.targetAmount = parseInt(document.getElementById('travel-amount').value) || 0;
+  saveData();
+  updateTravelStats();
+  renderHome();
+}
+
+function updateTravelStats() {
+  var tp = state.travelPlan || {};
+  var target = tp.targetAmount || 0;
+  var saved = tp.saved || 0;
+  var remain = target - saved;
+  var today = new Date();
+  var targetDate = tp.targetDate ? new Date(tp.targetDate) : null;
+  var days = targetDate ? Math.max(1, Math.ceil((targetDate - today)/(1000*60*60*24))) : 30;
+  var daily = Math.max(0, Math.ceil(remain / days));
+  var dailyEl = document.getElementById('travel-daily');
+  var savedEl = document.getElementById('travel-saved');
+  if(dailyEl) dailyEl.textContent = '¥' + daily;
+  if(savedEl) savedEl.textContent = '¥' + fm(saved);
+}
+
+function saveToTravel() {
+  if(!state.travelPlan||!state.travelPlan.enabled) return;
+  var amount = prompt('存入旅行基金金额（¥）：', '100');
+  amount = parseInt(amount);
+  if(!amount||amount<=0) return;
+
+  // Deduct from first available account
+  for(var i=0;i<state.accounts.length;i++){
+    if(!state.accounts[i].earmarked&&state.accounts[i].balance>=amount){
+      state.accounts[i].balance -= amount;
+      state.travelPlan.saved = (state.travelPlan.saved||0) + amount;
+      saveData();
+      renderTravelPlan();
+      renderHome();
+      showToast('✅ 已存 ¥'+amount+' 到旅行基金');
+      return;
+    }
+  }
+  showToast('余额不足');
+}
+
+function renderTravelIndicator() {
+  var tp = state.travelPlan || {};
+  var container = document.getElementById('travel-indicator-container');
+  if(tp.enabled&&tp.targetAmount>0){
+    var saved = tp.saved||0;
+    var target = tp.targetAmount;
+    var days = tp.targetDate ? Math.max(1, Math.ceil((new Date(tp.targetDate)-new Date())/(1000*60*60*24))) : 30;
+    var remain = target - saved;
+    container.innerHTML = '<div class="travel-indicator">✈️ 旅行计划 · 已存 ¥'+fm(saved)+' / 目标 ¥'+fm(target)+' · 还需 ¥'+fm(remain)+'（'+days+'天）</div>';
+  } else {
+    container.innerHTML = '';
+  }
+}
+
 function renderSettings() {
+  renderTravelPlan();
   var s=state.settings;
   document.getElementById('set-daily-wage').value=s.dailyWage;
   document.getElementById('set-meal-subsidy').value=s.mealSubsidy;
@@ -1503,16 +1930,23 @@ function switchPage(p){
   currentPage=p;
   document.querySelectorAll('.page').forEach(function(pg){pg.classList.remove('active');});
   document.getElementById('page-'+p).classList.add('active');
-  var pages=['home','txns','stuff','mingli','analysis','settings'];
+  var pages=['home','txns','stuff','wishes','mingli','analysis','settings'];
   document.querySelectorAll('.nav-item').forEach(function(b,i){b.classList.toggle('active',pages[i]===p);});
   if(p==='home') renderHome();
   if(p==='txns') renderTransactions();
   if(p==='stuff') renderStuff();
+  if(p==='wishes') renderWishes();
   if(p==='mingli') renderMingli();
   if(p==='analysis') renderAnalysis();
   if(p==='settings') renderSettings();
 }
 function changeMonth(d){txnMonth+=d;if(txnMonth<0){txnMonth=11;txnYear--;}if(txnMonth>11){txnMonth=0;txnYear++;}renderTransactions();}
+
+function setStuffFilter(f) {
+  stuffFilter = f;
+  renderStuff();
+}
+
 function setFilter(f){txnFilter=f;renderTransactions();}
 
 function saveSettings(){
@@ -1550,10 +1984,6 @@ function clearAllData(){if(!confirm('确定清除所有数据？不可恢复！'
 function init(){
   renderHome();
   updateGreeting();
-  // Show first-run prompt if no accounts
-  if(state.accounts.length===0&&state.transactions.length===0){
-    setTimeout(function(){showToast('👋 欢迎！先去⚙️设置添加账户和预算吧');},800);
-  }
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheetDirect();if(e.key==='Enter'&&document.getElementById('overlay').classList.contains('show'))confirmTransaction();});
 }
 init();
