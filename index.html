@@ -789,13 +789,13 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); -web
     <h2>设置</h2>
     <div class="setting-card">
       <h3>收入与预算</h3>
-      <div class="setting-row"><label>实习日薪</label><input type="number" id="set-daily-wage" value="200" onchange="saveSettings()"></div>
-      <div class="setting-row"><label>每日餐补</label><input type="number" id="set-meal-subsidy" value="15" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>实习日薪</label><input type="number" id="set-daily-wage" value="0" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>每日餐补</label><input type="number" id="set-meal-subsidy" value="0" onchange="saveSettings()"></div>
       <div class="setting-row"><label>月工作天数</label><input type="number" id="set-work-days" value="22" onchange="saveSettings()"></div>
-      <div class="setting-row"><label>发薪日</label><input type="number" id="set-payday" value="15" min="1" max="28" onchange="saveSettings()"></div>
-      <div class="setting-row"><label>月固定支出</label><input type="number" id="set-fixed" value="3500" onchange="saveSettings()"></div>
-      <div class="setting-row"><label>月储蓄目标</label><input type="number" id="set-save-goal" value="500" onchange="saveSettings()"></div>
-      <div class="setting-row"><label>每日餐饮预算</label><input type="number" id="set-daily-food" value="35" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>发薪日</label><input type="number" id="set-payday" value="1" min="1" max="28" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>月固定支出</label><input type="number" id="set-fixed" value="0" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>月储蓄目标</label><input type="number" id="set-save-goal" value="0" onchange="saveSettings()"></div>
+      <div class="setting-row"><label>每日餐饮预算</label><input type="number" id="set-daily-food" value="0" onchange="saveSettings()"></div>
     </div>
     <div class="setting-card"><h3>账户管理</h3><div id="account-list"></div>
       <div class="account-total" id="account-total" style="display:flex;justify-content:space-between;padding:12px 0;border-top:2px solid var(--border);margin-top:8px;font-weight:700;font-size:15px;"><span>合计可用</span><span id="account-total-val" style="color:var(--green)">¥0</span></div>
@@ -912,7 +912,7 @@ function catInfo(id) { return CATEGORIES.concat(INCOME_CATEGORIES).find(function
 
 // Payday calculation
 function daysUntilPayday() {
-  var now=new Date(), d=now.getDate(), payday=state.settings.payday||15;
+  var now=new Date(), d=now.getDate(), payday=state.settings.payday||0;
   var y=now.getFullYear(), m=now.getMonth();
   if(d>=payday){ m++; if(m>11){m=0;y++;} }
   var target=new Date(y,m,payday);
@@ -1964,12 +1964,12 @@ function setFilter(f){txnFilter=f;renderTransactions();}
 
 function saveSettings(){
   var s=state.settings;
-  s.dailyWage=parseInt(document.getElementById('set-daily-wage').value)||200;
-  s.mealSubsidy=parseInt(document.getElementById('set-meal-subsidy').value)||15;
+  s.dailyWage=parseInt(document.getElementById('set-daily-wage').value)||0;
+  s.mealSubsidy=parseInt(document.getElementById('set-meal-subsidy').value)||0;
   s.workDays=parseInt(document.getElementById('set-work-days').value)||22;
-  s.payday=parseInt(document.getElementById('set-payday').value)||15;
-  s.monthlyFixed=parseInt(document.getElementById('set-fixed').value)||3500;
-  s.saveGoal=parseInt(document.getElementById('set-save-goal').value)||500;
+  s.payday=parseInt(document.getElementById('set-payday').value)||0;
+  s.monthlyFixed=parseInt(document.getElementById('set-fixed').value)||0;
+  s.saveGoal=parseInt(document.getElementById('set-save-goal').value)||0;
   s.dailyFoodBudget=parseInt(document.getElementById('set-daily-food').value)||35;
   saveData(); renderHome(); renderSettings();
 }
